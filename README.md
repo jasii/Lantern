@@ -2,6 +2,12 @@
 
 # Lantern
 
+[![CI](https://github.com/jasii/Lantern/actions/workflows/ci.yml/badge.svg)](https://github.com/jasii/Lantern/actions/workflows/ci.yml)
+[![Docker](https://github.com/jasii/Lantern/actions/workflows/docker.yml/badge.svg)](https://github.com/jasii/Lantern/actions/workflows/docker.yml)
+[![Latest Release](https://img.shields.io/github/v/release/jasii/Lantern?color=cc4015)](https://github.com/jasii/Lantern/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/BuszXqUmC)
+
 Open-source, self-hosted, family-controlled children's audiobook library and player: web app, Audiobookshelf-compatible API (for iOS & third-party apps), and native Android phone, tablet, Android Auto & Android TV app (`android/`).
 
 **[Website & Screenshots](https://jasii.github.io/Lantern/)** · **[Download Android & TV APK](https://github.com/jasii/Lantern/releases/latest)** · **[Join Discord](https://discord.gg/BuszXqUmC)** · **[Support on Ko-fi](https://ko-fi.com/lololdev)**

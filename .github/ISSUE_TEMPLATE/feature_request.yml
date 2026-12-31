@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an improvement or new feature for Lantern
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Web app & Card Workshop
+        - Android phone / tablet app
+        - Android TV app
+        - Parental controls & Family profiles
+        - Audiobookshelf / iOS compatibility
+        - Self-hosting & Docker
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like Lantern to do?
+      description: Describe the feature and how your family would use it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Mockups, examples, or notes (optional).
+    validations:
+      required: false
