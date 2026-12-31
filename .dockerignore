@@ -1,0 +1,10 @@
+.git
+.env
+archives
+data
+.cache
+android
+*.apk
+frontend/node_modules
+frontend/dist
+ytdl

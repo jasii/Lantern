@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the widget picker shows on Android 11 and older: the cover, a progress bar and the button. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/widget_preview_bg" />
+    <item
+        android:width="56dp"
+        android:height="56dp"
+        android:left="12dp"
+        android:gravity="start|center_vertical"
+        android:drawable="@drawable/widget_preview_cover" />
+    <item
+        android:width="48dp"
+        android:height="48dp"
+        android:right="12dp"
+        android:gravity="end|center_vertical"
+        android:drawable="@drawable/widget_preview_play" />
+    <item
+        android:width="120dp"
+        android:height="6dp"
+        android:left="82dp"
+        android:gravity="start|center_vertical"
+        android:drawable="@color/widget_preview_track" />
+    <item
+        android:width="48dp"
+        android:height="6dp"
+        android:left="82dp"
+        android:gravity="start|center_vertical"
+        android:drawable="@color/widget_preview_accent" />
+</layer-list>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Lantern</string>
+    <string name="downloads_channel">Downloads</string>
+    <string name="widget_label">Lantern</string>
+    <string name="widget_description">Play or pause your book, and open it, from the home screen.</string>
+    <string name="widget_preview_title">The Owl and the Moon</string>
+    <string name="widget_preview_chapter">Chapter 2</string>
+</resources>

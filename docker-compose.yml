@@ -1,0 +1,68 @@
+services:
+  lantern:
+    build: .
+    image: lantern:latest
+    container_name: lantern
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8329}:8000"
+    environment:
+      - PORT=8000
+      - TZ=${TZ:-America/Los_Angeles}
+      - PUID=${PUID:-99}
+      - PGID=${PGID:-100}
+      - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET}
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      - ADMIN_PIN=${ADMIN_PIN:?set ADMIN_PIN}
+      - APP_ORIGIN=${APP_ORIGIN:-http://localhost:8329}
+      - RP_ID=${RP_ID:-localhost}
+      - RP_NAME=${RP_NAME:-Lantern}
+      - AUDIO_CACHE_MAX_MB=${AUDIO_CACHE_MAX_MB:-300}
+      - AUDIO_CACHE_TTL_SECONDS=${AUDIO_CACHE_TTL_SECONDS:-3600}
+      - LOUDNESS_SCAN=${LOUDNESS_SCAN:-1}
+      - STORE_AGES=${STORE_AGES:-1}
+      # The YouTube helper below (server admin only). Set it empty to turn YouTube off.
+      - YTDL_URL=${YTDL_URL-http://ytdl:8000}
+    volumes:
+      - ${ARCHIVES_PATH:-./archives}:/app/archives
+      - ${APPDATA_PATH:-.}/data:/app/data
+      - ${APPDATA_PATH:-.}/cache:/app/.cache
+    # Only what the entrypoint needs to fix folder ownership and drop to PUID:PGID; the app itself runs with none.
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+
+  # Fetches YouTube audio for the app above, which works without it. It has no sign-in: never publish a port.
+  ytdl:
+    build: ./ytdl
+    image: lantern-ytdl:latest
+    container_name: lantern-ytdl
+    restart: unless-stopped
+    volumes:
+      - ytdl-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    pids_limit: 200
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  ytdl-data:

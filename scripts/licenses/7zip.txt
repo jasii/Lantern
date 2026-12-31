@@ -1,0 +1,6 @@
+7-Zip, Copyright (C) 1999-2024 Igor Pavlov.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation; either version 2.1 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+The LZFSE and Zstandard decoders are under the BSD 3-Clause License: Copyright (C) 2015-2017 Apple Inc., Copyright (C) 2018-2024 Igor Pavlov. Some code is in the public domain. The version used here is Debian's, which leaves out the RAR code.
+

@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lantern — Self-Hosted Children's Audiobook Library &amp; Player</title>
+  <meta name="description" content="Lantern is an open-source, self-hosted children's audiobook server and player with native Android, Android TV, and web apps plus an Audiobookshelf-compatible API for iOS.">
+  <meta name="theme-color" content="#fff6e6">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./styles.css?v=8">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("lantern_site_theme");
+        var theme = (saved === "light" || saved === "dark" || saved === "night" || saved === "amoled") ? saved : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+        var colors = { light: "#fff6e6", dark: "#141418", night: "#0e1433", amoled: "#000000" };
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", colors[theme]);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Lantern home">
+        <img class="brand-logo" src="./assets/logo.svg" alt="" width="58" height="58">
+        <span class="brand-name">Lantern</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#apps">Apps &amp; Features</a>
+        <a href="#ios">iOS &amp; ABS</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#self-hosted">Self-Hosted</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="theme-toggle" role="group" aria-label="Color theme">
+          <button class="theme-btn" type="button" data-set-theme="light" aria-pressed="true" title="Light theme">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <span>Light</span>
+          </button>
+          <button class="theme-btn" type="button" data-set-theme="dark" aria-pressed="false" title="Dark theme">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg>
+            <span>Dark</span>
+          </button>
+          <button class="theme-btn" type="button" data-set-theme="night" aria-pressed="false" title="Bedtime Night theme">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <span>Night</span>
+          </button>
+          <button class="theme-btn" type="button" data-set-theme="amoled" aria-pressed="false" title="AMOLED black theme">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="currentColor" stroke="none"/></svg>
+            <span>AMOLED</span>
+          </button>
+        </div>
+        <a class="btn btn-primary btn-sm" href="https://github.com/jasii/Lantern/releases/latest">Get APK</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="hero-title-row">
+            <h1>Your family's self-hosted story shelf.</h1>
+            <img class="hero-mascot" src="./assets/logo.svg" alt="Smiling Lantern mascot" width="136" height="136">
+          </div>
+          <p class="hero-sub">
+            Lantern is an open-source, self-hosted children's audiobook server and player for Android phones, Android TV, and the web—plus an Audiobookshelf-compatible API for iOS apps. Turn audio you own, your Audiobookshelf library, free LibriVox &amp; Internet Archive stories, and podcasts into curated shelves your kids can explore safely.
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="https://github.com/jasii/Lantern/releases/latest">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              Download APK
+            </a>
+            <a class="btn btn-secondary" href="#self-hosted">Self-Host with Docker</a>
+            <a class="btn btn-secondary" href="https://github.com/jasii/Lantern">GitHub</a>
+          </div>
+
+          <div class="hero-facts" aria-label="Key capabilities">
+            <span class="pill cat-0">Self-Hosted</span>
+            <span class="pill cat-1">Open Source</span>
+            <span class="pill cat-2">Android &amp; TV</span>
+            <span class="pill cat-3">iOS via ABS API</span>
+            <span class="pill cat-4">Offline &amp; NFC</span>
+          </div>
+        </div>
+
+        <aside class="shelf-stage" aria-label="Interactive Lantern story shelf preview">
+          <div class="shelf-top">
+            <span class="shelf-title">Tap a card on the shelf</span>
+            <span class="shelf-hint">Switch Light, Dark, Night &amp; AMOLED above</span>
+          </div>
+
+          <div class="story-shelf">
+            <div class="story-cards" role="group" aria-label="Sample story cards">
+              <button class="story-card" type="button" data-card="alice" aria-pressed="true" aria-label="Alice in Wonderland — Stories">
+                <img class="story-card-cover" src="./assets/card-alice.webp?v=2" alt="Alice in Wonderland" width="384" height="608">
+              </button>
+
+              <button class="story-card" type="button" data-card="peter" aria-pressed="false" aria-label="Peter Rabbit Tales — Activities">
+                <img class="story-card-cover" src="./assets/card-peter.webp?v=2" alt="Peter Rabbit Tales" width="384" height="608">
+              </button>
+
+              <button class="story-card" type="button" data-card="music" aria-pressed="false" aria-label="Morning Sing-Along — Music">
+                <img class="story-card-cover" src="./assets/card-music.webp?v=2" alt="Morning Sing-Along" width="384" height="608">
+              </button>
+
+              <button class="story-card" type="button" data-card="bedtime" aria-pressed="false" aria-label="Starlight Lullabies — Bedtime">
+                <img class="story-card-cover" src="./assets/card-bedtime.webp?v=2" alt="Starlight Lullabies" width="384" height="608">
+              </button>
+            </div>
+            <div class="shelf-plank" aria-hidden="true"></div>
+          </div>
+
+          <div class="now-bar" aria-live="polite">
+            <div class="pixel-box" id="pixel-art" aria-hidden="true"></div>
+            <div class="now-info">
+              <div class="now-title" id="now-title">Alice in Wonderland</div>
+              <div class="now-sub" id="now-sub">Track 01 &middot; Down the Rabbit-Hole</div>
+            </div>
+            <span class="now-time" id="now-time">12:40</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="apps">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Made for phones, living-room TVs, and the web</h2>
+          <p>One lightweight self-hosted server powers every app in your home—with calm, playful screens for kids and practical controls for parents. Switch themes above to preview every screen in Light, Dark, Night, or AMOLED.</p>
+        </div>
+
+        <div class="showcase-stack">
+          <!-- 1. Android Phone & Tablet -->
+          <article class="showcase">
+            <div class="showcase-copy">
+              <div class="showcase-title-row">
+                <h3>Android App</h3>
+                <span class="pill cat-2">Phone, Tablet &amp; Auto</span>
+              </div>
+              <p class="showcase-lead">A native Kotlin &amp; Jetpack Compose player built for shared family tablets, road trips, and bedtime listening.</p>
+              <ul class="feature-list">
+                <li>
+                  <span class="feat-dot cat-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/></svg></span>
+                  <span><strong>"Who's listening?" picker &amp; kid shelf:</strong> Friendly profile photos or emoji avatars, big covers, and optional parent PIN lock.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-3"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+                  <span><strong>Offline downloads that follow rules:</strong> Automatically save a child's shelf for flights and road trips, with storage caps and offline time tracking.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-4"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+                  <span><strong>Screen-free &amp; bedtime modes:</strong> Simple black screen with big buttons, gentle sleep timer fade-out, and automatic Night theme.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-0"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12a4 4 0 0 1 8 0"/><path d="M10.5 12a1.5 1.5 0 0 1 3 0"/></svg></span>
+                  <span><strong>Tap-to-play NFC cards:</strong> Link physical NFC tags to books, choose a starting track or repeat mode, and tap even while the app is closed.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-5"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><line x1="2" y1="20" x2="2.01" y2="20"/></svg></span>
+                  <span><strong>Android Auto, Casting &amp; Widget:</strong> Play in the car, cast to living-room speakers or TVs, and control playback from a home screen widget.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></span>
+                  <span><strong>Even volume &amp; full parent controls:</strong> Automatic loudness leveling, fine playback speed, child rule editing, card creation, and built-in app updates.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="showcase-media">
+              <div class="screen-carousel" data-carousel="android" data-interval="4000">
+                <div class="shot-frame shot-frame-phone">
+                  <div class="shot-viewport">
+                    <img class="carousel-img themed-shot is-active" data-base="./screenshots/android-shelf" src="./screenshots/android-shelf-light.webp" alt="Lantern Android kid story shelf" width="900" height="2000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/android-who" src="./screenshots/android-who-light.webp" alt="Lantern Who's listening profile picker" width="900" height="2000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/android-player" src="./screenshots/android-player-light.webp" alt="Lantern Android bedtime story player with sleep timer" width="900" height="2000">
+                    <img class="carousel-img" src="./screenshots/android-screenfree.webp" alt="Lantern Screen-Free bedtime mode with big buttons" width="900" height="2000">
+                  </div>
+                </div>
+                <div class="carousel-tabs" role="tablist" aria-label="Android app screens">
+                  <button class="carousel-tab is-active" type="button" role="tab" aria-selected="true" data-slide="0">Kid Shelf</button>
+                  <button class="carousel-tab" type="button" role="tab" aria-selected="false" data-slide="1">Who's Listening</button>
+                  <button class="carousel-tab" type="button" role="tab" aria-selected="false" data-slide="2">Story Player</button>
+                  <button class="carousel-tab" type="button" role="tab" aria-selected="false" data-slide="3">Screen-Free</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. Android TV -->
+          <article class="showcase showcase-reverse">
+            <div class="showcase-copy">
+              <div class="showcase-title-row">
+                <h3>Android TV App</h3>
+                <span class="pill cat-3">Living Room</span>
+              </div>
+              <p class="showcase-lead">Bundled right in the same APK with a dedicated Leanback TV experience designed from scratch for D-pad remotes.</p>
+              <ul class="feature-list">
+                <li>
+                  <span class="feat-dot cat-3"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8M12 18v3"/></svg></span>
+                  <span><strong>Big-screen Leanback launcher:</strong> Oversized story covers, family profile picker, and curated shelves made to read from the couch.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg></span>
+                  <span><strong>Quick phone pairing:</strong> Connect your TV from a phone or browser in seconds—no typing long server addresses with a TV remote.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-0"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
+                  <span><strong>Remote-first player:</strong> Fast-forward and rewind 30 seconds, scrub with left/right arrows, and jump straight to the active chapter.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-4"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+                  <span><strong>Dimmed screen &amp; bedtime rest:</strong> First button press gently wakes the dimmed screen without skipping; calm rest screen appears at quiet hours.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="showcase-media">
+              <div class="screen-carousel" data-carousel="tv" data-interval="4600">
+                <div class="shot-frame shot-frame-tv">
+                  <div class="shot-viewport">
+                    <img class="carousel-img themed-shot is-active" data-base="./screenshots/tv-library" src="./screenshots/tv-library-light.webp" alt="Lantern Android TV living room library" width="1600" height="1000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/tv-player" src="./screenshots/tv-player-light.webp" alt="Lantern Android TV remote story player" width="1600" height="1000">
+                  </div>
+                </div>
+                <div class="carousel-tabs" role="tablist" aria-label="Android TV screens">
+                  <button class="carousel-tab is-active" type="button" role="tab" aria-selected="true" data-slide="0">Living Room Shelf</button>
+                  <button class="carousel-tab" type="button" role="tab" aria-selected="false" data-slide="1">Remote Player</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Web App & Card Workshop -->
+          <article class="showcase">
+            <div class="showcase-copy">
+              <div class="showcase-title-row">
+                <h3>Web App &amp; Card Workshop</h3>
+                <span class="pill cat-0">Desktop &amp; Mobile Web</span>
+              </div>
+              <p class="showcase-lead">A fast React + TypeScript web player and card studio served right from your home container, with offline PWA support.</p>
+              <ul class="feature-list">
+                <li>
+                  <span class="feat-dot cat-0"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+                  <span><strong>One-screen card workshop:</strong> Build cards from your own audio with automatic long-audio splitting, custom 16&times;16 pixel icons, cover art, and 9-up printable PDF sheets.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                  <span><strong>Multiple library sources:</strong> Connect an Audiobookshelf server, import free public-domain audiobooks from LibriVox &amp; Internet Archive, or follow podcasts.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-4"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                  <span><strong>Multi-family parental controls:</strong> Curated shelves, story lock, age filtering, quiet hours, daily listening limits, family card submissions, and passkey sign-in.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-5"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></span>
+                  <span><strong>Extras built in:</strong> Curated collections, yearly Lantern Recap, MCP server endpoint, and optional AI art &amp; track-naming tools.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="showcase-media">
+              <div class="screen-carousel" data-carousel="web" data-interval="4300">
+                <div class="shot-frame">
+                  <div class="shot-viewport">
+                    <img class="carousel-img themed-shot is-active" data-base="./screenshots/web-library" src="./screenshots/web-library-light.webp" alt="Lantern web library shelf" width="1600" height="1000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/web-player" src="./screenshots/web-player-light.webp" alt="Lantern web story player with pixel track icons" width="1600" height="1000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/web-family" src="./screenshots/web-family-light.webp" alt="Lantern parental controls and listening rules" width="1600" height="1000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/web-workshop" src="./screenshots/web-workshop-light.webp" alt="Lantern Card Workshop creator" width="1600" height="1000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/web-collections" src="./screenshots/web-collections-light.webp" alt="Lantern curated story collections" width="1600" height="1000">
+                  </div>
+                </div>
+                <div class="carousel-tabs" role="tablist" aria-label="Web app screens">
+                  <button class="carousel-tab is-active" type="button" role="tab" aria-selected="true" data-slide="0">Library</button>
+                  <button class="carousel-tab" type="button" role="tab" aria-selected="false" data-slide="1">Player</button>
+                  <button class="carousel-tab" type="button" role="tab" aria-selected="false" data-slide="2">Parental Controls</button>
+                  <button class="carousel-tab" type="button" role="tab" aria-selected="false" data-slide="3">Workshop</button>
+                  <button class="carousel-tab" type="button" role="tab" aria-selected="false" data-slide="4">Collections</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. iOS & Audiobookshelf-Compatible Apps -->
+          <article class="ios-card" id="ios">
+            <div class="ios-copy">
+              <div class="showcase-title-row">
+                <h3>Have an iPhone or iPad?</h3>
+                <span class="pill cat-5">iOS &amp; Audiobookshelf API</span>
+              </div>
+              <p class="showcase-lead">
+                Lantern speaks the Audiobookshelf API out of the box—so you can play your family's story shelf on iOS using your favorite Audiobookshelf app, or install Lantern's web app right to your Home Screen from Safari.
+              </p>
+              <ul class="feature-list">
+                <li>
+                  <span class="feat-dot cat-5"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg></span>
+                  <span><strong>Works with popular iOS players:</strong> Point <strong>Plappa</strong>, <strong>ShelfPlayer</strong>, <strong>SoundLeaf</strong>, or the official <strong>Audiobookshelf</strong> app straight at your Lantern server URL.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-4"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                  <span><strong>Per-child app passwords &amp; rules stay active:</strong> Give each child their own sign-in—curated shelves, quiet hours, story lock, and age filtering are still enforced by Lantern.</span>
+                </li>
+                <li>
+                  <span class="feat-dot cat-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></span>
+                  <span><strong>Synced playback across every device:</strong> Start a chapter on an Android tablet or living-room TV and pick up right where you left off on iPhone or iPad.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="ios-diagram" aria-label="Compatible iOS Audiobookshelf apps">
+              <div class="ios-bridge-node ios-server">
+                <img src="./assets/logo.svg" alt="" width="40" height="40">
+                <div>
+                  <strong>Your Lantern Server</strong>
+                  <span>Audiobookshelf-compatible API</span>
+                </div>
+              </div>
+              <div class="ios-bridge-arrow" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14m0 0-5-5m5 5 5-5"/></svg>
+              </div>
+              <div class="ios-app-list">
+                <span class="ios-app-chip">Plappa</span>
+                <span class="ios-app-chip">ShelfPlayer</span>
+                <span class="ios-app-chip">SoundLeaf</span>
+                <span class="ios-app-chip">Audiobookshelf iOS</span>
+                <span class="ios-app-chip ios-app-chip-pwa">Safari Web App (PWA)</span>
+              </div>
+              <p class="ios-bridge-note">Create a per-child app password in <strong>Family &rarr; Edit child</strong> and sign in from any Audiobookshelf client.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="screenshots">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>A closer look</h2>
+          <p>Parental controls, the card workshop, family profiles, and bedtime listening—switch themes above to preview them in Light, Dark, Night, or AMOLED.</p>
+        </div>
+
+        <div class="feature-shots">
+          <article class="shot-tile">
+            <div class="shot-frame">
+              <div class="shot-viewport">
+                <img class="shot-img-ready themed-shot" data-base="./screenshots/web-family" src="./screenshots/web-family-light.webp" alt="Lantern parental controls screen" width="1600" height="1000">
+              </div>
+            </div>
+            <div class="shot-tile-head">
+              <h3>Parental Controls &amp; Rules</h3>
+              <span class="pill cat-4">Family</span>
+            </div>
+            <p>Set daily listening limits, overnight quiet hours, age filters, story lock, curated shelves, and per-child offline download rules.</p>
+          </article>
+
+          <article class="shot-tile">
+            <div class="shot-frame">
+              <div class="shot-viewport">
+                <img class="shot-img-ready themed-shot" data-base="./screenshots/web-workshop" src="./screenshots/web-workshop-light.webp" alt="Lantern Card Workshop creator screen" width="1600" height="1000">
+              </div>
+            </div>
+            <div class="shot-tile-head">
+              <h3>One-Screen Card Workshop</h3>
+              <span class="pill cat-0">Cards</span>
+            </div>
+            <p>Drop in audio files or a .zip, auto-split long recordings into chapters, pick cover art and 16&times;16 pixel icons, and build a card in one step.</p>
+          </article>
+
+          <article class="shot-tile">
+            <div class="shot-frame shot-frame-phone">
+              <div class="shot-viewport">
+                <img class="shot-img-ready themed-shot" data-base="./screenshots/android-who" src="./screenshots/android-who-light.webp" alt="Lantern Who's listening profile picker" width="900" height="2000">
+              </div>
+            </div>
+            <div class="shot-tile-head">
+              <h3>"Who's listening?" Picker</h3>
+              <span class="pill cat-2">Android &amp; TV</span>
+            </div>
+            <p>Big friendly emoji or photo profiles for every listener in the house, with optional PIN lock on parent or child accounts.</p>
+          </article>
+
+          <article class="shot-tile">
+            <div class="screen-carousel" data-carousel="bedtime" data-interval="4800">
+              <div class="shot-frame shot-frame-phone">
+                <div class="shot-viewport">
+                  <img class="carousel-img themed-shot is-active" data-base="./screenshots/android-player" src="./screenshots/android-player-light.webp" alt="Lantern Android bedtime player with sleep timer" width="900" height="2000">
+                  <img class="carousel-img" src="./screenshots/android-screenfree.webp" alt="Lantern pure-black Screen-Free mode" width="900" height="2000">
+                </div>
+              </div>
+              <div class="carousel-tabs" role="tablist" aria-label="Bedtime mode screens">
+                <button class="carousel-tab is-active" type="button" role="tab" aria-selected="true" data-slide="0">Sleep Timer</button>
+                <button class="carousel-tab" type="button" role="tab" aria-selected="false" data-slide="1">Screen-Free</button>
+              </div>
+            </div>
+            <div class="shot-tile-head">
+              <h3>Bedtime &amp; Screen-Free Mode</h3>
+              <span class="pill cat-3">Bedtime</span>
+            </div>
+            <p>Set a sleep timer fade-out or switch to pure-black Screen-Free mode with oversized tactile buttons and a calm pixel icon.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="selfhost-band" id="self-hosted">
+      <div class="wrap selfhost-layout">
+        <div>
+          <div class="section-head" style="margin-bottom: 14px;">
+            <h2>Open source &amp; self-hosted at home</h2>
+            <p>MIT-licensed and built to run on your own server—Unraid, NAS, Raspberry Pi, or any Docker host. Your audio, family profiles, and listening history stay yours.</p>
+          </div>
+          <ul class="selfhost-list">
+            <li>
+              <span class="feat-dot cat-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+              <span><strong>Free &amp; open source (MIT):</strong> Inspect the code, self-host forever with zero subscriptions, and customize or contribute on GitHub.</span>
+            </li>
+            <li>
+              <span class="feat-dot cat-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              <span><strong>Private by default:</strong> No cloud accounts, no tracking, and reverse-proxy ready with configurable trusted proxies.</span>
+            </li>
+            <li>
+              <span class="feat-dot cat-0"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+              <span><strong>Multi-household ready:</strong> Host separate families on one server—each with their own parents, kids, curated shelves, and approvals.</span>
+            </li>
+            <li>
+              <span class="feat-dot cat-3"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg></span>
+              <span><strong>Simple, portable storage:</strong> Plain SQLite database plus standard <code>.7z</code> card archives you can back up or export anytime.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <h3>Start in minutes with Docker</h3>
+            <button class="copy-btn" type="button" data-copy-target="docker-cmd">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre class="code-block" id="docker-cmd"><code>git clone https://github.com/jasii/Lantern.git
+cd Lantern
+cp .env.example .env
+# Set JWT_SECRET, ADMIN_PASSWORD, and ADMIN_PIN in .env
+docker compose up -d --build</code></pre>
+          <p class="code-note">
+            Open <code>http://your-server:8329</code> in your browser, or grab the latest APK from <a href="https://github.com/jasii/Lantern/releases/latest">GitHub Releases</a> for your Android phone, tablet, or Android TV.
+          </p>
+        </div>
+      </div>
+
+      <div class="wrap compose-wrap">
+        <div class="code-card compose-card">
+          <div class="code-head">
+            <div class="compose-title">
+              <h3>docker-compose.yml</h3>
+              <span class="pill cat-1">Ready to paste</span>
+            </div>
+            <button class="copy-btn" type="button" data-copy-target="compose-yml">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy docker-compose.yml</span>
+            </button>
+          </div>
+          <pre class="code-block compose-block" id="compose-yml"><code>services:
+  lantern:
+    build: .
+    image: lantern:latest
+    container_name: lantern
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8329}:8000"
+    environment:
+      - PORT=8000
+      - TZ=${TZ:-America/Los_Angeles}
+      - PUID=${PUID:-99}
+      - PGID=${PGID:-100}
+      - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET}
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      - ADMIN_PIN=${ADMIN_PIN:?set ADMIN_PIN}
+      - APP_ORIGIN=${APP_ORIGIN:-http://localhost:8329}
+      - RP_ID=${RP_ID:-localhost}
+      - RP_NAME=${RP_NAME:-Lantern}
+      - AUDIO_CACHE_MAX_MB=${AUDIO_CACHE_MAX_MB:-300}
+      - AUDIO_CACHE_TTL_SECONDS=${AUDIO_CACHE_TTL_SECONDS:-3600}
+      - LOUDNESS_SCAN=${LOUDNESS_SCAN:-1}
+      - STORE_AGES=${STORE_AGES:-1}
+      # Optional YouTube helper (server admin only). Set empty to turn off.
+      - YTDL_URL=${YTDL_URL-http://ytdl:8000}
+    volumes:
+      - ${ARCHIVES_PATH:-./archives}:/app/archives
+      - ${APPDATA_PATH:-.}/data:/app/data
+      - ${APPDATA_PATH:-.}/cache:/app/.cache
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+
+  # Optional YouTube helper. Never publish a port.
+  ytdl:
+    build: ./ytdl
+    image: lantern-ytdl:latest
+    container_name: lantern-ytdl
+    restart: unless-stopped
+    volumes:
+      - ytdl-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    pids_limit: 200
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  ytdl-data:</code></pre>
+          <p class="code-note">
+            Pair this with a <code>.env</code> file containing <code>JWT_SECRET</code>, <code>ADMIN_PASSWORD</code>, and <code>ADMIN_PIN</code>. Change <code>PORT</code> if you'd like something other than <code>8329</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section community-section" id="community">
+      <div class="wrap community-grid">
+        <article class="community-card discord-card">
+          <div class="community-head">
+            <span class="feat-dot cat-4">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <h2>Join the Lantern Discord</h2>
+          </div>
+          <p>Questions about self-hosting, ideas for new features, or want to share your family setup? Come say hello on Discord.</p>
+          <a class="btn btn-secondary" href="https://discord.gg/BuszXqUmC" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            Join Discord
+          </a>
+        </article>
+
+        <article class="community-card support-card">
+          <div class="community-head">
+            <span class="feat-dot cat-0">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            </span>
+            <h2>Support Lantern</h2>
+          </div>
+          <p>Hello! I started Lantern for my own toddler, and I'm so glad your family is using it too. If you'd like to say thanks, you can leave a tip on Ko-fi.</p>
+          <a class="btn btn-primary" href="https://ko-fi.com/lololdev" target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee, opens Ko-fi in a new tab">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            Buy me a coffee
+          </a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="brand">
+        <img class="brand-logo" src="./assets/logo.svg" alt="" width="34" height="34">
+        <span><strong>Lantern</strong> &middot; Open-source, self-hosted family audiobook library (MIT)</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/jasii/Lantern">GitHub</a>
+        <a href="https://github.com/jasii/Lantern/releases/latest">Android &amp; TV APK</a>
+        <a href="https://discord.gg/BuszXqUmC" target="_blank" rel="noopener noreferrer">Discord</a>
+        <a href="https://ko-fi.com/lololdev" target="_blank" rel="noopener noreferrer">Support Lantern</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var colors = { light: "#fff6e6", dark: "#141418", night: "#0e1433", amoled: "#000000" };
+      var themeBtns = document.querySelectorAll("[data-set-theme]");
+      var themedShots = document.querySelectorAll(".themed-shot[data-base]");
+
+      function syncThemedShots(theme) {
+        themedShots.forEach(function (img) {
+          var base = img.getAttribute("data-base");
+          if (!base) return;
+          var nextSrc = base + "-" + theme + ".webp?v=2";
+          if (img.getAttribute("src") !== nextSrc) {
+            img.setAttribute("src", nextSrc);
+          }
+        });
+      }
+
+      function applyTheme(theme, save) {
+        var valid = (theme === "light" || theme === "dark" || theme === "night" || theme === "amoled") ? theme : "light";
+        document.documentElement.setAttribute("data-theme", valid);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta && colors[valid]) meta.setAttribute("content", colors[valid]);
+        themeBtns.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-set-theme") === valid));
+        });
+        syncThemedShots(valid);
+        if (save) {
+          try { localStorage.setItem("lantern_site_theme", valid); } catch (e) {}
+        }
+      }
+
+      applyTheme(document.documentElement.getAttribute("data-theme") || "light", false);
+      themeBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyTheme(btn.getAttribute("data-set-theme"), true);
+        });
+      });
+
+      // Interactive hero story shelf + 16x16 pixel track art
+      var PIXELS = {
+        alice: {
+          title: "Alice in Wonderland",
+          sub: "Track 01 · Down the Rabbit-Hole",
+          time: "12:40",
+          rects: [
+            [4,2,8,12,"#ff7754"],[5,3,6,10,"#fff6e6"],[6,5,4,1,"#cc4015"],
+            [6,7,4,1,"#cc4015"],[6,9,3,1,"#cc4015"],[3,3,1,10,"#b33609"]
+          ]
+        },
+        peter: {
+          title: "Peter Rabbit Tales",
+          sub: "Track 02 · Mr. McGregor's Garden",
+          time: "08:15",
+          rects: [
+            [5,2,2,5,"#f3efe8"],[9,2,2,5,"#f3efe8"],[6,3,1,3,"#ff9ece"],[9,3,1,3,"#ff9ece"],
+            [4,7,8,6,"#f3efe8"],[6,9,1,1,"#2a2150"],[9,9,1,1,"#2a2150"],[7,11,2,1,"#ff7754"]
+          ]
+        },
+        music: {
+          title: "Morning Sing-Along",
+          sub: "Track 04 · Sunny Day Chorus",
+          time: "03:22",
+          rects: [
+            [7,3,6,2,"#ff70ae"],[7,5,2,7,"#ff70ae"],[11,4,2,6,"#ff70ae"],
+            [4,10,4,3,"#ffd87a"],[9,9,4,3,"#ffd87a"]
+          ]
+        },
+        bedtime: {
+          title: "Starlight Lullabies",
+          sub: "Track 01 · Sleep timer · 15 min fade",
+          time: "15:00",
+          rects: [
+            [5,3,5,2,"#ffd87a"],[4,5,3,6,"#ffd87a"],[5,11,5,2,"#ffd87a"],
+            [11,4,2,2,"#fff6e6"],[12,8,1,1,"#ff9466"],[10,10,1,1,"#fff6e6"]
+          ]
+        }
+      };
+
+      var pixelEl = document.getElementById("pixel-art");
+      var titleEl = document.getElementById("now-title");
+      var subEl = document.getElementById("now-sub");
+      var timeEl = document.getElementById("now-time");
+      var cardBtns = document.querySelectorAll(".story-card[data-card]");
+
+      function renderPixel(id) {
+        var item = PIXELS[id] || PIXELS.alice;
+        var svg = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges">' +
+          item.rects.map(function (r) {
+            return '<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" fill="' + r[4] + '"/>';
+          }).join("") + "</svg>";
+        pixelEl.innerHTML = svg;
+        titleEl.textContent = item.title;
+        subEl.textContent = item.sub;
+        timeEl.textContent = item.time;
+      }
+
+      renderPixel("alice");
+      cardBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-card");
+          cardBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+          renderPixel(id);
+          if (id === "bedtime") applyTheme("night", false);
+        });
+      });
+
+      // Animated, cycling screenshot carousels (pause on hover/focus/click, respect reduced motion)
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.querySelectorAll(".screen-carousel").forEach(function (root) {
+        var slides = Array.prototype.slice.call(root.querySelectorAll(".carousel-img"));
+        var tabs = Array.prototype.slice.call(root.querySelectorAll(".carousel-tab"));
+        if (slides.length < 2) return;
+
+        var idx = 0;
+        var intervalMs = parseInt(root.getAttribute("data-interval") || "4200", 10);
+        var paused = false;
+        var userLocked = false;
+        var timer = null;
+
+        function show(nextIdx) {
+          idx = (nextIdx + slides.length) % slides.length;
+          slides.forEach(function (el, i) {
+            el.classList.toggle("is-active", i === idx);
+          });
+          tabs.forEach(function (tab, i) {
+            var active = i === idx;
+            tab.classList.toggle("is-active", active);
+            tab.setAttribute("aria-selected", String(active));
+          });
+        }
+
+        function start() {
+          if (reduceMotion || userLocked || timer) return;
+          timer = setInterval(function () {
+            if (!paused && !document.hidden) show(idx + 1);
+          }, intervalMs);
+        }
+
+        function stop() {
+          if (timer) {
+            clearInterval(timer);
+            timer = null;
+          }
+        }
+
+        tabs.forEach(function (tab, i) {
+          tab.addEventListener("click", function () {
+            userLocked = true;
+            stop();
+            show(i);
+          });
+        });
+
+        root.addEventListener("mouseenter", function () { paused = true; });
+        root.addEventListener("mouseleave", function () { paused = false; });
+        root.addEventListener("focusin", function () { paused = true; });
+        root.addEventListener("focusout", function () { paused = false; });
+
+        start();
+      });
+
+      // Copy code snippets (Quick Start + docker-compose.yml)
+      document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var targetId = btn.getAttribute("data-copy-target");
+          var targetEl = targetId && document.getElementById(targetId);
+          if (!targetEl || !navigator.clipboard) return;
+          navigator.clipboard.writeText(targetEl.textContent.trim()).then(function () {
+            var label = btn.querySelector("span");
+            if (!label) return;
+            var orig = label.textContent;
+            label.textContent = "Copied!";
+            setTimeout(function () { label.textContent = orig; }, 1800);
+          }).catch(function () {});
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+.env
+/logs/
+.DS_Store
+__pycache__/
+.pytest_cache/
+/.ai/
+/.impeccable/
+/frontend/.impeccable/
+/.cache/
+/archives/
+/data/
+*.7z
+*.apk
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+# superseded single-card prototype
+/app.js
+/index.html
+/server.py
+/styles.css
+/cache/
+node_modules/
+frontend/dist/
