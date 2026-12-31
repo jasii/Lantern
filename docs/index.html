@@ -455,11 +455,11 @@
               <span>Copy</span>
             </button>
           </div>
-          <pre class="code-block" id="docker-cmd"><code>git clone https://github.com/jasii/Lantern.git
-cd Lantern
-cp .env.example .env
+          <pre class="code-block" id="docker-cmd"><code># Download docker-compose.yml and .env.example
+curl -O https://raw.githubusercontent.com/jasii/Lantern/main/docker-compose.yml
+curl -o .env https://raw.githubusercontent.com/jasii/Lantern/main/.env.example
 # Set JWT_SECRET, ADMIN_PASSWORD, and ADMIN_PIN in .env
-docker compose up -d --build</code></pre>
+docker compose up -d</code></pre>
           <p class="code-note">
             Open <code>http://your-server:8329</code> in your browser, or grab the latest APK from <a href="https://github.com/jasii/Lantern/releases/latest">GitHub Releases</a> for your Android phone, tablet, or Android TV.
           </p>
@@ -480,8 +480,7 @@ docker compose up -d --build</code></pre>
           </div>
           <pre class="code-block compose-block" id="compose-yml"><code>services:
   lantern:
-    build: .
-    image: lantern:latest
+    image: ghcr.io/jasii/lantern:latest
     container_name: lantern
     restart: unless-stopped
     ports:
@@ -521,8 +520,7 @@ docker compose up -d --build</code></pre>
 
   # Optional YouTube helper. Never publish a port.
   ytdl:
-    build: ./ytdl
-    image: lantern-ytdl:latest
+    image: ghcr.io/jasii/lantern-ytdl:latest
     container_name: lantern-ytdl
     restart: unless-stopped
     volumes:

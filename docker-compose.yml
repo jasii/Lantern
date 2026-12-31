@@ -1,7 +1,8 @@
 services:
   lantern:
-    build: .
-    image: lantern:latest
+    image: ghcr.io/jasii/lantern:latest
+    # Uncomment to build locally instead of pulling from GitHub Container Registry:
+    # build: .
     container_name: lantern
     restart: unless-stopped
     ports:
@@ -42,8 +43,9 @@ services:
 
   # Fetches YouTube audio for the app above, which works without it. It has no sign-in: never publish a port.
   ytdl:
-    build: ./ytdl
-    image: lantern-ytdl:latest
+    image: ghcr.io/jasii/lantern-ytdl:latest
+    # Uncomment to build locally instead of pulling from GitHub Container Registry:
+    # build: ./ytdl
     container_name: lantern-ytdl
     restart: unless-stopped
     volumes:

@@ -12,11 +12,18 @@ Build audiobook cards from your own audio files, connect an existing Audiobooksh
 
 ## Deploy
 
-Copy `.env.example` to `.env`, set `JWT_SECRET`, `ADMIN_PASSWORD`, and `ADMIN_PIN`, then run:
+Prebuilt multi-arch (`amd64` & `arm64`) images are published to GitHub Container Registry:
+
+- `ghcr.io/jasii/lantern:latest`
+- `ghcr.io/jasii/lantern-ytdl:latest` (optional YouTube helper)
+
+Download [`docker-compose.yml`](docker-compose.yml) and [`.env.example`](.env.example), copy `.env.example` to `.env`, set `JWT_SECRET`, `ADMIN_PASSWORD`, and `ADMIN_PIN`, then run:
 
 ```sh
-docker compose up -d --build
+docker compose up -d
 ```
+
+*(To build locally from source instead, uncomment `build:` in `docker-compose.yml` and run `docker compose up -d --build`.)*
 
 Open `http://your-server:8329` in your browser (or change `PORT` in `.env`). By default, data is stored in `./archives`, `./data`, and `./cache`. Set `ARCHIVES_PATH` and `APPDATA_PATH` in `.env` to place them elsewhere (for example on a NAS or Unraid host).
 
