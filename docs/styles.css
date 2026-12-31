@@ -240,7 +240,7 @@ button:focus-visible {
 }
 
 .wrap {
-  width: min(1140px, 100% - 32px);
+  width: min(1240px, 100% - 32px);
   margin-inline: auto;
 }
 
@@ -737,13 +737,17 @@ h1, h2, h3 {
   box-shadow: var(--shadow);
   padding: 28px;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1fr 0.92fr;
   gap: 28px;
   align-items: center;
 }
 
+.showcase-wide {
+  grid-template-columns: 0.78fr 1.22fr;
+}
+
 .showcase-reverse {
-  grid-template-columns: 0.92fr 1.08fr;
+  grid-template-columns: 1.22fr 0.78fr;
 }
 
 .showcase-reverse .showcase-media {
@@ -806,9 +810,9 @@ h1, h2, h3 {
 
 /* Screenshot Frames & Drop-In Placeholders */
 .shot-frame {
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--device-bezel);
-  padding: 10px;
+  padding: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -818,7 +822,7 @@ h1, h2, h3 {
 .shot-frame-phone {
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  padding: 18px;
+  padding: 12px;
   box-shadow: none;
 }
 
@@ -826,12 +830,38 @@ h1, h2, h3 {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
-  border-radius: 11px;
+  border-radius: 10px;
   overflow: hidden;
   background: var(--device-screen);
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: zoom-in;
+}
+
+.shot-viewport::after {
+  content: "Tap to zoom";
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 4;
+  background: rgba(15, 15, 22, 0.76);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--pill);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+  pointer-events: none;
+}
+
+.shot-viewport:hover::after,
+.shot-viewport:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .shot-frame-tv .shot-viewport {
@@ -839,11 +869,81 @@ h1, h2, h3 {
 }
 
 .shot-frame-phone .shot-viewport {
-  width: min(230px, 74%);
+  width: min(320px, 90%);
   aspect-ratio: 9 / 19;
   border: 6px solid var(--device-bezel);
-  border-radius: 28px;
+  border-radius: 30px;
   box-shadow: var(--shadow);
+}
+
+/* Lightbox modal for full-size screenshots */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(8, 10, 18, 0.88);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-out);
+}
+
+.lightbox.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 94vw;
+  max-height: 92vh;
+}
+
+.lightbox-img {
+  max-width: 92vw;
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f4f1ea;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.lightbox-btn {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 7px 14px;
+  border-radius: var(--pill);
+  cursor: pointer;
+}
+
+.lightbox-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.lightbox-btn[hidden] {
+  display: none;
 }
 
 .shot-img,
@@ -1143,7 +1243,7 @@ h1, h2, h3 {
 }
 
 .shot-tile .shot-frame-phone .shot-viewport {
-  width: min(168px, 80%);
+  width: min(275px, 86%);
 }
 
 /* Self-Hosted Cozy Band */
@@ -1390,6 +1490,7 @@ h1, h2, h3 {
 @media (max-width: 960px) {
   .hero-grid,
   .showcase,
+  .showcase-wide,
   .showcase-reverse,
   .ios-card,
   .more-shots,
@@ -1467,7 +1568,24 @@ h1, h2, h3 {
   }
 
   .showcase {
-    padding: 20px;
+    padding: 16px;
+  }
+
+  .shot-tile {
+    padding: 14px;
+  }
+
+  .shot-frame {
+    padding: 5px;
+    border-radius: 14px;
+  }
+
+  .shot-frame-phone {
+    padding: 10px;
+  }
+
+  .shot-frame-phone .shot-viewport {
+    width: min(300px, 88%);
   }
 
   .shot-frame:not(.shot-frame-phone) .shot-placeholder {

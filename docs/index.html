@@ -7,7 +7,19 @@
   <meta name="description" content="Lantern is an open-source, self-hosted children's audiobook server and player with native Android, Android TV, and web apps plus an Audiobookshelf-compatible API for iOS.">
   <meta name="theme-color" content="#fff6e6">
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
-  <link rel="stylesheet" href="./styles.css?v=9">
+  <link rel="stylesheet" href="./styles.css?v=10">
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size screenshot preview" aria-hidden="true">
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lightbox-img" src="" alt="">
+      <div class="lightbox-bar">
+        <button class="lightbox-btn" type="button" id="lightbox-prev" aria-label="Previous screenshot">Prev</button>
+        <span id="lightbox-caption"></span>
+        <button class="lightbox-btn" type="button" id="lightbox-next" aria-label="Next screenshot">Next</button>
+        <button class="lightbox-btn" type="button" id="lightbox-close" aria-label="Close preview">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       try {
@@ -156,7 +168,7 @@
                 </li>
                 <li>
                   <span class="feat-dot cat-4"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
-                  <span><strong>Screen-free &amp; bedtime modes:</strong> Simple black screen with big buttons, gentle sleep timer fade-out, and automatic Night theme.</span>
+                  <span><strong>Screen-free, bedtime &amp; OLED-safe modes:</strong> Pure-black AMOLED &amp; Screen-Free mode with big tactile buttons, auto-dimming for OLED burn-in prevention, sleep timer fade-out, and Night theme.</span>
                 </li>
                 <li>
                   <span class="feat-dot cat-0"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12a4 4 0 0 1 8 0"/><path d="M10.5 12a1.5 1.5 0 0 1 3 0"/></svg></span>
@@ -180,7 +192,7 @@
                     <img class="carousel-img themed-shot is-active" data-base="./screenshots/android-shelf" src="./screenshots/android-shelf-light.webp" alt="Lantern Android kid story shelf" width="900" height="2000">
                     <img class="carousel-img themed-shot" data-base="./screenshots/android-who" src="./screenshots/android-who-light.webp" alt="Lantern Who's listening profile picker" width="900" height="2000">
                     <img class="carousel-img themed-shot" data-base="./screenshots/android-player" src="./screenshots/android-player-light.webp" alt="Lantern Android bedtime story player with sleep timer" width="900" height="2000">
-                    <img class="carousel-img" src="./screenshots/android-screenfree.webp" alt="Lantern Screen-Free bedtime mode with big buttons" width="900" height="2000">
+                    <img class="carousel-img" src="./screenshots/android-screenfree.webp?v=2" alt="Lantern Screen-Free bedtime mode with big buttons" width="900" height="2000">
                   </div>
                 </div>
                 <div class="carousel-tabs" role="tablist" aria-label="Android app screens">
@@ -216,7 +228,7 @@
                 </li>
                 <li>
                   <span class="feat-dot cat-4"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
-                  <span><strong>Dimmed screen &amp; bedtime rest:</strong> First button press gently wakes the dimmed screen without skipping; calm rest screen appears at quiet hours.</span>
+                  <span><strong>OLED burn-in prevention &amp; bedtime rest:</strong> Built-in OLED screen guard dims to pure black and gently shifts the pixel display while playing, wakes on the first remote press without skipping, and shows a calm rest screen during quiet hours.</span>
                 </li>
               </ul>
             </div>
@@ -238,7 +250,7 @@
           </article>
 
           <!-- 3. Web App & Card Workshop -->
-          <article class="showcase">
+          <article class="showcase showcase-wide">
             <div class="showcase-copy">
               <div class="showcase-title-row">
                 <h3>Web App &amp; Card Workshop</h3>
@@ -390,7 +402,7 @@
               <div class="shot-frame shot-frame-phone">
                 <div class="shot-viewport">
                   <img class="carousel-img themed-shot is-active" data-base="./screenshots/android-player" src="./screenshots/android-player-light.webp" alt="Lantern Android bedtime player with sleep timer" width="900" height="2000">
-                  <img class="carousel-img" src="./screenshots/android-screenfree.webp" alt="Lantern pure-black Screen-Free mode" width="900" height="2000">
+                  <img class="carousel-img" src="./screenshots/android-screenfree.webp?v=2" alt="Lantern pure-black Screen-Free mode" width="900" height="2000">
                 </div>
               </div>
               <div class="carousel-tabs" role="tablist" aria-label="Bedtime mode screens">
@@ -402,7 +414,7 @@
               <h3>Bedtime &amp; Screen-Free Mode</h3>
               <span class="pill cat-3">Bedtime</span>
             </div>
-            <p>Set a sleep timer fade-out or switch to pure-black Screen-Free mode with oversized tactile buttons and a calm pixel icon.</p>
+            <p>Set a sleep timer fade-out or switch to pure-black Screen-Free mode with oversized tactile buttons, pixel art, and automatic dimming to help prevent OLED burn-in.</p>
           </article>
         </div>
       </div>
@@ -595,6 +607,18 @@ volumes:
     </div>
   </footer>
 
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size screenshot preview" aria-hidden="true">
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lightbox-img" src="" alt="">
+      <div class="lightbox-bar">
+        <button class="lightbox-btn" type="button" id="lightbox-prev" aria-label="Previous screenshot">Prev</button>
+        <span id="lightbox-caption"></span>
+        <button class="lightbox-btn" type="button" id="lightbox-next" aria-label="Next screenshot">Next</button>
+        <button class="lightbox-btn" type="button" id="lightbox-close" aria-label="Close preview">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       var colors = { light: "#fff6e6", dark: "#141418", night: "#0e1433", amoled: "#000000" };
@@ -754,6 +778,79 @@ volumes:
         root.addEventListener("focusout", function () { paused = false; });
 
         start();
+      });
+
+      // Click-to-zoom lightbox for every screenshot
+      var lightbox = document.getElementById("lightbox");
+      var lbImg = document.getElementById("lightbox-img");
+      var lbCap = document.getElementById("lightbox-caption");
+      var lbPrev = document.getElementById("lightbox-prev");
+      var lbNext = document.getElementById("lightbox-next");
+      var lbClose = document.getElementById("lightbox-close");
+      var lbList = [];
+      var lbIndex = 0;
+
+      function renderLightbox() {
+        var img = lbList[lbIndex];
+        if (!img) return;
+        lbImg.src = img.getAttribute("src") || "";
+        lbImg.alt = img.getAttribute("alt") || "";
+        lbCap.textContent = img.getAttribute("alt") || "";
+        var multi = lbList.length > 1;
+        lbPrev.hidden = !multi;
+        lbNext.hidden = !multi;
+      }
+
+      function openLightbox(viewport) {
+        var slides = Array.prototype.slice.call(viewport.querySelectorAll("img"));
+        if (!slides.length) return;
+        lbList = slides;
+        var activeIdx = slides.findIndex(function (el) { return el.classList.contains("is-active"); });
+        lbIndex = activeIdx >= 0 ? activeIdx : 0;
+        renderLightbox();
+        lightbox.classList.add("is-open");
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+
+      document.querySelectorAll(".shot-viewport").forEach(function (vp) {
+        vp.setAttribute("tabindex", "0");
+        vp.setAttribute("role", "button");
+        vp.setAttribute("aria-label", "View full-size screenshot");
+        vp.addEventListener("click", function () { openLightbox(vp); });
+        vp.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openLightbox(vp);
+          }
+        });
+      });
+
+      lbPrev.addEventListener("click", function (e) {
+        e.stopPropagation();
+        lbIndex = (lbIndex - 1 + lbList.length) % lbList.length;
+        renderLightbox();
+      });
+      lbNext.addEventListener("click", function (e) {
+        e.stopPropagation();
+        lbIndex = (lbIndex + 1) % lbList.length;
+        renderLightbox();
+      });
+      lbClose.addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", function (e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (!lightbox.classList.contains("is-open")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft" && lbList.length > 1) { lbIndex = (lbIndex - 1 + lbList.length) % lbList.length; renderLightbox(); }
+        if (e.key === "ArrowRight" && lbList.length > 1) { lbIndex = (lbIndex + 1) % lbList.length; renderLightbox(); }
       });
 
       // Copy code snippets (Quick Start + docker-compose.yml)
