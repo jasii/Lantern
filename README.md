@@ -75,6 +75,10 @@ Before tagging a release, add a `## <version>` section to `android/app/src/main/
 - One general, one-sentence bullet per feature.
 - Anything security related is a single "Security updates." bullet, with no detail.
 
+## A note on how Lantern is built
+
+Lantern is heavily developed with AI assistance. I'm a software engineer with a B.S. in Computer Science. I started building Lantern for my own toddler and as part of my portfolio, with the goal of making something genuinely useful that families can enjoy. Feedback, bug reports, and contributions are always welcome.
+
 ## License
 
 [MIT](LICENSE)
