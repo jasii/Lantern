@@ -1,6 +1,6 @@
 # Contributing to Lantern
 
-Thanks for your interest in contributing to Lantern! Bug reports, pull requests, translations, and ideas are always welcome. If you have questions before starting, feel free to hop into the [Lantern Discord](https://discord.gg/BuszXqUmC).
+Thanks for your interest in contributing to Lantern! Bug reports, pull requests, translations, and ideas are always welcome. If you have questions before starting, feel free to hop into the [Lantern Discord](https://discord.gg/tstMve6N9z).
 
 ## Running locally
 

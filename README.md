@@ -6,11 +6,11 @@
 [![Docker](https://github.com/jasii/Lantern/actions/workflows/docker.yml/badge.svg)](https://github.com/jasii/Lantern/actions/workflows/docker.yml)
 [![Latest Release](https://img.shields.io/github/v/release/jasii/Lantern?color=cc4015)](https://github.com/jasii/Lantern/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
-[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/BuszXqUmC)
+[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/tstMve6N9z)
 
 Open-source, self-hosted, family-controlled children's audiobook library and player: web app, Audiobookshelf-compatible API (for iOS & third-party apps), and native Android phone, tablet, Android Auto & Android TV app (`android/`).
 
-**[Website & Screenshots](https://jasii.github.io/Lantern/)** · **[Download Android & TV APK](https://github.com/jasii/Lantern/releases/latest)** · **[Join Discord](https://discord.gg/BuszXqUmC)** · **[Support on Ko-fi](https://ko-fi.com/lololdev)**
+**[Website & Screenshots](https://jasii.github.io/Lantern/)** · **[Download Android & TV APK](https://github.com/jasii/Lantern/releases/latest)** · **[Join Discord](https://discord.gg/tstMve6N9z)** · **[Support on Ko-fi](https://ko-fi.com/lololdev)**
 
 Build audiobook cards from your own audio files, connect an existing Audiobookshelf server, import free public-domain audiobooks from LibriVox and the Internet Archive, follow podcasts, and manage curated shelves, quiet hours, daily listening limits, and NFC card playback for each child.
 
@@ -80,6 +80,10 @@ is ready. Both need downloads to be turned on.
 | `GET /api/edited-archives/{jobId}` | Status and progress of the copy |
 | `POST /api/edited-archives/{jobId}/cancel` | Stop making the copy, or delete the finished one |
 | `GET /api/edited-archives/{jobId}/download` | The finished copy |
+
+## API
+
+See [docs/API.md](docs/API.md) for signing in, library, playback and offline requests, and the Audiobookshelf-compatible API.
 
 ## A note on how Lantern is built
 
