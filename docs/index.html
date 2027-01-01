@@ -17,19 +17,8 @@
   <meta name="twitter:title" content="Lantern — Your family's self-hosted story shelf">
   <meta name="twitter:description" content="Open-source, self-hosted children's audiobook server and player for Android, Android TV, the web, and iOS Audiobookshelf apps.">
   <meta name="twitter:image" content="https://jasii.github.io/Lantern/assets/og-preview.png">
-  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
-  <link rel="stylesheet" href="./styles.css?v=11">
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size screenshot preview" aria-hidden="true">
-    <div class="lightbox-inner">
-      <img class="lightbox-img" id="lightbox-img" src="" alt="">
-      <div class="lightbox-bar">
-        <button class="lightbox-btn" type="button" id="lightbox-prev" aria-label="Previous screenshot">Prev</button>
-        <span id="lightbox-caption"></span>
-        <button class="lightbox-btn" type="button" id="lightbox-next" aria-label="Next screenshot">Next</button>
-        <button class="lightbox-btn" type="button" id="lightbox-close" aria-label="Close preview">Close</button>
-      </div>
-    </div>
-  </div>
+  <link rel="icon" type="image/webp" href="./assets/logo.webp">
+  <link rel="stylesheet" href="./styles.css?v=12">
 
   <script>
     (function () {
@@ -200,10 +189,10 @@
               <div class="screen-carousel" data-carousel="android" data-interval="4000">
                 <div class="shot-frame shot-frame-phone">
                   <div class="shot-viewport">
-                    <img class="carousel-img themed-shot is-active" data-base="./screenshots/android-shelf" loading="lazy" decoding="async" src="./screenshots/android-shelf-light.webp" alt="Lantern Android kid story shelf" width="900" height="2000">
-                    <img class="carousel-img themed-shot" data-base="./screenshots/android-who" loading="lazy" decoding="async" src="./screenshots/android-who-light.webp" alt="Lantern Who's listening profile picker" width="900" height="2000">
-                    <img class="carousel-img themed-shot" data-base="./screenshots/android-player" loading="lazy" decoding="async" src="./screenshots/android-player-light.webp" alt="Lantern Android bedtime story player with sleep timer" width="900" height="2000">
-                    <img class="carousel-img" loading="lazy" decoding="async" src="./screenshots/android-screenfree.webp?v=2" alt="Lantern Screen-Free bedtime mode with big buttons" width="900" height="2000">
+                    <img class="carousel-img themed-shot is-active" data-base="./screenshots/android-shelf" loading="lazy" decoding="async" src="./screenshots/android-shelf-light.webp?v=2" alt="Lantern Android kid story shelf" width="900" height="2000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/android-who" loading="lazy" decoding="async" alt="Lantern Who's listening profile picker" width="900" height="2000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/android-player" loading="lazy" decoding="async" alt="Lantern Android bedtime story player with sleep timer" width="900" height="2000">
+                    <img class="carousel-img" data-src="./screenshots/android-screenfree.webp?v=2" loading="lazy" decoding="async" alt="Lantern Screen-Free bedtime mode with big buttons" width="900" height="2000">
                   </div>
                 </div>
                 <div class="carousel-tabs" role="tablist" aria-label="Android app screens">
@@ -248,8 +237,8 @@
               <div class="screen-carousel" data-carousel="tv" data-interval="4600">
                 <div class="shot-frame shot-frame-tv">
                   <div class="shot-viewport">
-                    <img class="carousel-img themed-shot is-active" data-base="./screenshots/tv-library" loading="lazy" decoding="async" src="./screenshots/tv-library-light.webp" alt="Lantern Android TV living room library" width="1600" height="1000">
-                    <img class="carousel-img themed-shot" data-base="./screenshots/tv-player" loading="lazy" decoding="async" src="./screenshots/tv-player-light.webp" alt="Lantern Android TV remote story player" width="1600" height="1000">
+                    <img class="carousel-img themed-shot is-active" data-base="./screenshots/tv-library" loading="lazy" decoding="async" src="./screenshots/tv-library-light.webp?v=2" alt="Lantern Android TV living room library" width="1600" height="1000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/tv-player" loading="lazy" decoding="async" alt="Lantern Android TV remote story player" width="1600" height="1000">
                   </div>
                 </div>
                 <div class="carousel-tabs" role="tablist" aria-label="Android TV screens">
@@ -292,11 +281,11 @@
               <div class="screen-carousel" data-carousel="web" data-interval="4300">
                 <div class="shot-frame">
                   <div class="shot-viewport">
-                    <img class="carousel-img themed-shot is-active" data-base="./screenshots/web-library" loading="lazy" decoding="async" src="./screenshots/web-library-light.webp" alt="Lantern web library shelf" width="1600" height="1000">
-                    <img class="carousel-img themed-shot" data-base="./screenshots/web-player" loading="lazy" decoding="async" src="./screenshots/web-player-light.webp" alt="Lantern web story player with pixel track icons" width="1600" height="1000">
-                    <img class="carousel-img themed-shot" data-base="./screenshots/web-family" loading="lazy" decoding="async" src="./screenshots/web-family-light.webp" alt="Lantern parental controls and listening rules" width="1600" height="1000">
-                    <img class="carousel-img themed-shot" data-base="./screenshots/web-workshop" loading="lazy" decoding="async" src="./screenshots/web-workshop-light.webp" alt="Lantern Card Workshop creator" width="1600" height="1000">
-                    <img class="carousel-img themed-shot" data-base="./screenshots/web-collections" loading="lazy" decoding="async" src="./screenshots/web-collections-light.webp" alt="Lantern curated story collections" width="1600" height="1000">
+                    <img class="carousel-img themed-shot is-active" data-base="./screenshots/web-library" loading="lazy" decoding="async" src="./screenshots/web-library-light.webp?v=2" alt="Lantern web library shelf" width="1600" height="1000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/web-player" loading="lazy" decoding="async" alt="Lantern web story player with pixel track icons" width="1600" height="1000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/web-family" loading="lazy" decoding="async" alt="Lantern parental controls and listening rules" width="1600" height="1000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/web-workshop" loading="lazy" decoding="async" alt="Lantern Card Workshop creator" width="1600" height="1000">
+                    <img class="carousel-img themed-shot" data-base="./screenshots/web-collections" loading="lazy" decoding="async" alt="Lantern curated story collections" width="1600" height="1000">
                   </div>
                 </div>
                 <div class="carousel-tabs" role="tablist" aria-label="Web app screens">
@@ -372,7 +361,7 @@
           <article class="shot-tile">
             <div class="shot-frame">
               <div class="shot-viewport">
-                <img class="shot-img-ready themed-shot" data-base="./screenshots/web-family" loading="lazy" decoding="async" src="./screenshots/web-family-light.webp" alt="Lantern parental controls screen" width="1600" height="1000">
+                <img class="shot-img-ready themed-shot" data-base="./screenshots/web-family" loading="lazy" decoding="async" src="./screenshots/web-family-light.webp?v=2" alt="Lantern parental controls screen" width="1600" height="1000">
               </div>
             </div>
             <div class="shot-tile-head">
@@ -385,7 +374,7 @@
           <article class="shot-tile">
             <div class="shot-frame">
               <div class="shot-viewport">
-                <img class="shot-img-ready themed-shot" data-base="./screenshots/web-workshop" loading="lazy" decoding="async" src="./screenshots/web-workshop-light.webp" alt="Lantern Card Workshop creator screen" width="1600" height="1000">
+                <img class="shot-img-ready themed-shot" data-base="./screenshots/web-workshop" loading="lazy" decoding="async" src="./screenshots/web-workshop-light.webp?v=2" alt="Lantern Card Workshop creator screen" width="1600" height="1000">
               </div>
             </div>
             <div class="shot-tile-head">
@@ -398,7 +387,7 @@
           <article class="shot-tile">
             <div class="shot-frame shot-frame-phone">
               <div class="shot-viewport">
-                <img class="shot-img-ready themed-shot" data-base="./screenshots/android-who" loading="lazy" decoding="async" src="./screenshots/android-who-light.webp" alt="Lantern Who's listening profile picker" width="900" height="2000">
+                <img class="shot-img-ready themed-shot" data-base="./screenshots/android-who" loading="lazy" decoding="async" src="./screenshots/android-who-light.webp?v=2" alt="Lantern Who's listening profile picker" width="900" height="2000">
               </div>
             </div>
             <div class="shot-tile-head">
@@ -412,8 +401,8 @@
             <div class="screen-carousel" data-carousel="bedtime" data-interval="4800">
               <div class="shot-frame shot-frame-phone">
                 <div class="shot-viewport">
-                  <img class="carousel-img themed-shot is-active" data-base="./screenshots/android-player" loading="lazy" decoding="async" src="./screenshots/android-player-light.webp" alt="Lantern Android bedtime player with sleep timer" width="900" height="2000">
-                  <img class="carousel-img" loading="lazy" decoding="async" src="./screenshots/android-screenfree.webp?v=2" alt="Lantern pure-black Screen-Free mode" width="900" height="2000">
+                  <img class="carousel-img themed-shot is-active" data-base="./screenshots/android-player" loading="lazy" decoding="async" src="./screenshots/android-player-light.webp?v=2" alt="Lantern Android bedtime player with sleep timer" width="900" height="2000">
+                  <img class="carousel-img" data-src="./screenshots/android-screenfree.webp?v=2" loading="lazy" decoding="async" alt="Lantern pure-black Screen-Free mode" width="900" height="2000">
                 </div>
               </div>
               <div class="carousel-tabs" role="tablist" aria-label="Bedtime mode screens">
@@ -633,9 +622,24 @@ volumes:
       var colors = { light: "#fff6e6", dark: "#141418", night: "#0e1433", amoled: "#000000" };
       var themeBtns = document.querySelectorAll("[data-set-theme]");
       var themedShots = document.querySelectorAll(".themed-shot[data-base]");
+      var currentTheme = document.documentElement.getAttribute("data-theme") || "light";
+
+      function getSlideSrc(img) {
+        var base = img.getAttribute("data-base");
+        if (base) return base + "-" + currentTheme + ".webp?v=2";
+        return img.getAttribute("data-src") || img.getAttribute("src") || "";
+      }
+
+      function ensureSlideLoaded(img) {
+        if (!img || img.getAttribute("src")) return;
+        var nextSrc = getSlideSrc(img);
+        if (nextSrc) img.setAttribute("src", nextSrc);
+      }
 
       function syncThemedShots(theme) {
+        currentTheme = theme;
         themedShots.forEach(function (img) {
+          if (!img.getAttribute("src")) return;
           var base = img.getAttribute("data-base");
           if (!base) return;
           var nextSrc = base + "-" + theme + ".webp?v=2";
@@ -750,6 +754,7 @@ volumes:
 
         function show(nextIdx) {
           idx = (nextIdx + slides.length) % slides.length;
+          ensureSlideLoaded(slides[idx]);
           slides.forEach(function (el, i) {
             el.classList.toggle("is-active", i === idx);
           });
@@ -761,9 +766,13 @@ volumes:
         }
 
         function start() {
-          if (reduceMotion || userLocked || timer) return;
+          if (reduceMotion || userLocked || !inView || timer) return;
+          ensureSlideLoaded(slides[(idx + 1) % slides.length]);
           timer = setInterval(function () {
-            if (inView && !paused && !document.hidden) show(idx + 1);
+            if (inView && !paused && !document.hidden) {
+              show(idx + 1);
+              ensureSlideLoaded(slides[(idx + 1) % slides.length]);
+            }
           }, intervalMs);
         }
 
@@ -782,10 +791,12 @@ volumes:
           });
         });
 
-        // Slides only change while they can be seen, so the page has nothing to redraw elsewhere.
+        // Only run timers and decode upcoming slides while the carousel is visible.
         if (!inView) {
           new IntersectionObserver(function (entries) {
             inView = entries[entries.length - 1].isIntersecting;
+            if (inView) start();
+            else stop();
           }, { threshold: 0.25 }).observe(root);
         }
 
@@ -794,7 +805,7 @@ volumes:
         root.addEventListener("focusin", function () { paused = true; });
         root.addEventListener("focusout", function () { paused = false; });
 
-        start();
+        if (inView) start();
       });
 
       // Click-to-zoom lightbox for every screenshot
@@ -810,6 +821,7 @@ volumes:
       function renderLightbox() {
         var img = lbList[lbIndex];
         if (!img) return;
+        ensureSlideLoaded(img);
         lbImg.src = img.getAttribute("src") || "";
         lbImg.alt = img.getAttribute("alt") || "";
         lbCap.textContent = img.getAttribute("alt") || "";

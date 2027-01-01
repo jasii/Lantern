@@ -216,6 +216,7 @@ body {
     radial-gradient(2px 2px at 90% 34%, rgba(255, 196, 150, 0.45), transparent 60%),
     radial-gradient(1.5px 1.5px at 8% 48%, rgba(255, 246, 230, 0.4), transparent 60%);
   background-repeat: no-repeat;
+  background-size: 100% 900px;
 }
 
 img {
@@ -705,6 +706,8 @@ h1, h2, h3 {
 /* Sections */
 .section {
   padding: 54px 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
 }
 
 .section-head {
@@ -740,6 +743,8 @@ h1, h2, h3 {
   grid-template-columns: 1fr 0.92fr;
   gap: 28px;
   align-items: center;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
 }
 
 .showcase-wide {
@@ -921,13 +926,26 @@ h1, h2, h3 {
 .lightbox-bar {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
+  width: min(640px, 92vw);
   color: #f4f1ea;
   font-weight: 700;
   font-size: 0.92rem;
 }
 
+#lightbox-caption {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .lightbox-btn {
+  flex-shrink: 0;
+  touch-action: manipulation;
   border: 1px solid rgba(255, 255, 255, 0.24);
   background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
@@ -972,15 +990,16 @@ h1, h2, h3 {
 
 .carousel-img {
   opacity: 0;
-  transform: scale(1.02);
-  transition: opacity 0.55s var(--ease-out), transform 0.65s var(--ease-out);
+  visibility: hidden;
+  transition: opacity 0.45s var(--ease-out), visibility 0s linear 0.45s;
   pointer-events: none;
   z-index: 1;
 }
 
 .carousel-img.is-active {
   opacity: 1;
-  transform: scale(1);
+  visibility: visible;
+  transition: opacity 0.45s var(--ease-out), visibility 0s;
   pointer-events: auto;
   z-index: 2;
 }
@@ -1254,6 +1273,8 @@ h1, h2, h3 {
   border-bottom: 1px solid var(--border);
   padding: 58px 0;
   margin-top: 16px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 820px;
 }
 
 .selfhost-layout {
@@ -1369,6 +1390,8 @@ h1, h2, h3 {
 /* Community & Support */
 .community-section {
   padding: 48px 0 20px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 
 .community-grid {
@@ -1489,10 +1512,30 @@ h1, h2, h3 {
 }
 
 @media (max-width: 960px) {
-  /* Blurring what scrolls under the header on every frame is slow on phones. */
+  /* Blurring and large multi-stop shadows are expensive to composite on mobile GPUs. */
+  :root,
+  [data-theme="dark"],
+  [data-theme="night"],
+  [data-theme="amoled"] {
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.06);
+    --shadow-lift: 0 6px 14px rgba(0, 0, 0, 0.12);
+  }
+
+  .shelf-stage {
+    box-shadow: var(--shadow);
+  }
+
   .site-header {
     background: var(--bg);
     backdrop-filter: none;
+  }
+
+  .btn,
+  .theme-btn,
+  .story-card,
+  .carousel-tab {
+    touch-action: manipulation;
   }
 
   .hero-grid,
