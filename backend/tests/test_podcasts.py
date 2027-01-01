@@ -364,7 +364,7 @@ def test_refresh_rebuilds_in_place_and_moves_what_is_saved(pod):
         db.execute("INSERT INTO card_overrides (slug, track_titles, track_icons, updated_at) VALUES (?, ?, ?, 0)",
                    (slug, json.dumps({"1": "Second, renamed", "2": "Old one"}), json.dumps({"1": "b" * 32, "2": "a" * 32})))
         db.execute("INSERT INTO playback_progress (user_id, card_slug, track_num, position_sec, total_sec, is_finished, updated_at) "
-                   "VALUES ('root', ?, 1, 1.5, 4, 1, 5)", (slug,))
+                   "VALUES ('root', ?, 1, 1.5, 4, 0, 5)", (slug,))
         db.execute("INSERT INTO playback_progress (user_id, card_slug, track_num, position_sec, total_sec, is_finished, updated_at) "
                    "VALUES ('pa', ?, 2, 1, 3, 0, 5)", (slug,))
         first = before["tracks"][0]["duration"]
@@ -440,6 +440,60 @@ def _fail_first_replace(real):
             raise OSError("boom")
 
     return replace
+
+
+@needs_ffmpeg
+def test_a_finished_card_starts_at_the_new_episode(pod):
+    slug = made_card(pod, [1, 2])
+    length = archives.get_card_by_slug(slug)["tracks"][0]["duration"]
+    with get_db() as db:
+        db.execute("INSERT INTO playback_progress (user_id, card_slug, track_num, position_sec, total_sec, is_finished, updated_at) "
+                   "VALUES ('root', ?, 1, ?, ?, 1, 5)", (slug, length, length))
+    pod.feed = [3, 2, 1]
+    assert refresh(pod, slug)["status"] == "refreshed"
+    first = archives.get_card_by_slug(slug)["tracks"][0]
+    assert first["title"] == "Episode 3"
+    with get_db() as db:
+        row = db.execute("SELECT track_num, position_sec, total_sec, is_finished, updated_at FROM playback_progress").fetchone()
+    assert tuple(row) == (1, 0, pytest.approx(first["duration"], abs=0.002), 0, pytest.approx(5.001))
+
+
+@needs_ffmpeg
+def test_auto_update_keeps_hand_picked_older_episodes(pod):
+    pod.feed = [4, 3, 2, 1]
+    slug = made_card(pod, [1, 2], auto=True)
+    assert look(pod, slug) == []  # 3 and 4 were out already when the card was made
+    pod.feed = [5, 4, 3, 2, 1]
+    assert len(look(pod, slug)) == 1
+    assert titles(slug) == ["Episode 5", "Episode 2"]
+    assert len(look(pod, slug)) == 1  # nothing newer since
+    assert refresh(pod, slug)["status"] == "refreshed"  # asked for by hand: the newest ones
+    assert titles(slug) == ["Episode 5", "Episode 4"]
+
+
+@needs_ffmpeg
+def test_auto_update_of_a_card_from_before_seen_was_kept(pod):
+    pod.feed = [4, 3, 2, 1]
+    slug = made_card(pod, [1, 2], auto=True)
+    with get_db() as db:
+        state = json.loads(card_refresh.get_row(db, slug)["episodes_json"])
+        assert state.pop("seen")
+        db.execute("UPDATE podcast_cards SET episodes_json = ?", (json.dumps(state),))
+    assert look(pod, slug) == []
+    with get_db() as db:  # made before episode 4 came out
+        db.execute("UPDATE podcast_cards SET updated_at = ?", (podcasts._date("Wed, 03 Jan 2024 12:00:00 GMT"),))
+    assert len(look(pod, slug)) == 1
+    assert titles(slug) == ["Episode 4", "Episode 2"]
+
+
+@needs_ffmpeg
+def test_episodes_past_the_card_limit_say_so(pod, monkeypatch):
+    size = (pod.tmp / "src2.mp3").stat().st_size
+    monkeypatch.setattr(cards_create, "MAX_DRAFT_BYTES", size + 5000)  # the draft's own file counts too
+    result = result_of(pod, start_import(pod, [1, 2]))
+    assert result["status"] == "created"
+    assert [f["title"] for f in result["failed"]] == ["Episode 1"]
+    assert result["failed"][0]["message"].startswith("No room left: one card holds at most")
 
 
 @needs_ffmpeg

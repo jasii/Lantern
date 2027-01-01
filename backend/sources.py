@@ -70,6 +70,14 @@ _transport: httpx.AsyncBaseTransport | None = None
 _cache: dict[str, tuple[float, Any]] = {}
 
 
+def too_large(size: int) -> SourceError:
+    """Why a file of at least `size` bytes was refused: it is too big by itself, or the card has no room left for it."""
+    if size > FILE_MAX:
+        return SourceError("That audio is too large to import", 413)
+    limit = cards_create.MAX_DRAFT_BYTES // 1024 ** 3
+    return SourceError(f"No room left: one card holds at most {limit} GB of audio. Put this one on another card.", 413)
+
+
 class _Cancelled(Exception):
     """The admin cancelled the job."""
 
@@ -488,12 +496,12 @@ async def _download(
                 raise SourceError("The source sent something that is not audio")
             declared = _int(response.headers.get("content-length"))
             if declared is not None and (declared > FILE_MAX or declared > budget):
-                raise SourceError("That audio is too large to import", 413)
+                raise too_large(declared)
             with target.open("wb") as out:
                 async for chunk in response.aiter_bytes(256 * 1024):
                     size += len(chunk)
                     if size > FILE_MAX or size > budget:
-                        raise SourceError("That audio is too large to import", 413)
+                        raise too_large(size)
                     if cancelled():
                         raise _Cancelled
                     out.write(chunk)
@@ -519,11 +527,12 @@ async def _plan(source: str, item_id: str, work: dict[str, Any]) -> dict[str, An
         if retry:
             titles = {f["key"]: f["title"] for f in work["failed"]}
             feed = await podcasts.read_feed(work["feedUrl"], fresh=True)
-            return {**work["plan"], "order": work["order"], "files": podcasts.files_for(feed, list(titles), titles)}
+            return {**work["plan"], "order": work["order"], "files": podcasts.files_for(feed, list(titles), titles),
+                    "seen": feed["episodes"][0]["date"]}
         feed = await podcasts.read_feed(work["feedUrl"])
         files = podcasts.files_for(feed, work["wanted"])
         head = {k: feed[k] for k in ("title", "author", "description", "language", "coverUrl")}
-        return {**head, "order": [f["key"] for f in files], "files": files}
+        return {**head, "order": [f["key"] for f in files], "files": files, "seen": feed["episodes"][0]["date"]}
     if retry:
         return {**work["plan"], "order": work["order"], "files": work["failed"]}
     plan = await (plan_librivox(item_id) if source == "librivox" else plan_archive(item_id))
@@ -628,7 +637,8 @@ async def _import(job_id: str, source: str, item_id: str, work: dict[str, Any], 
                 )
             if podcast:
                 await asyncio.to_thread(
-                    cards_create.set_podcast, draft_id, work["feedUrl"], {tracks[f["key"]]: f["key"] for f, _n, _p in received if f["key"] in tracks}
+                    cards_create.set_podcast, draft_id, work["feedUrl"], {tracks[f["key"]]: f["key"] for f, _n, _p in received if f["key"] in tracks},
+                    plan["seen"],
                 )
         if created:
             await asyncio.to_thread(
@@ -675,7 +685,7 @@ async def _run(job_id: str) -> None:
     state: dict[str, Any] | None = None
     try:
         if source == "podcast-refresh":
-            result = await card_refresh.refresh(job_id, item_id, created_by, cancelled)
+            result = await card_refresh.refresh(job_id, item_id, created_by, cancelled, bool(work.get("auto")))
         else:
             state = await _import(job_id, source, item_id, work, created_by, result, cancelled)
     except _Cancelled:

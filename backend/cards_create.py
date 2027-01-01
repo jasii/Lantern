@@ -335,12 +335,13 @@ def _expand_zip(path: Path, into: Path, budget: int) -> list[tuple[str, Path]]:
     return found
 
 
-def set_podcast(draft_id: str, feed_url: str, episodes: dict[str, str]) -> None:
-    """Which podcast episode each track is (trackId -> episodeId). Private: the draft view only says that there is one."""
+def set_podcast(draft_id: str, feed_url: str, episodes: dict[str, str], seen: int | None = None) -> None:
+    """Which podcast episode each track is (trackId -> episodeId), and the date of the feed's newest episode when they were
+    picked. Private: the draft view only says that there is one."""
     with _lock:
         meta = load_draft(draft_id)
-        kept = (meta.get("podcast") or {}).get("episodes") or {}
-        meta["podcast"] = {"feedUrl": feed_url, "episodes": {**kept, **episodes}}
+        before = meta.get("podcast") or {}
+        meta["podcast"] = {"feedUrl": feed_url, "episodes": {**(before.get("episodes") or {}), **episodes}, "seen": before.get("seen") or seen}
         _save_draft(meta)
 
 
@@ -1139,7 +1140,7 @@ def _build(
     if follow and placed["status"] == "created":
         with get_db() as db:
             card_refresh.record(db, card_id, placed["slug"], meta["podcast"]["feedUrl"], follow, bool(req.get("normalise")), bool(req.get("autoIcons")),
-                                bool(req.get("autoUpdate")))
+                                bool(req.get("autoUpdate")), podcast.get("seen"))
     shutil.rmtree(work / "pack", ignore_errors=True)
     return {**placed, "cardId": card_id, "title": title, "count": len(outs)}
 
