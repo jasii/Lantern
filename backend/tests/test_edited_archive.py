@@ -46,14 +46,17 @@ def picture(colour):
 
 
 def pack(env, files, name="stories - Old[abcde] (2024-01-01).7z", top="The Card"):
-    """Writes an archive of {path: text or bytes} under one top folder and returns its path."""
+    """Writes an archive of {path: text or bytes} under one top folder and returns its path.
+
+    The files are listed in the order given: left to the disk, the order differs between machines, and it decides which of two
+    files with the same track number is the track's."""
     root = env.tmp / "source" / name / top
     for rel, data in files.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data.encode() if isinstance(data, str) else data)
     out = env.tmp / "archives" / name
-    subprocess.run(["bsdtar", "--format", "7zip", "-cf", str(out), "-C", str(root.parent), "--", root.name], check=True)
+    subprocess.run(["bsdtar", "--format", "7zip", "-cf", str(out), "-C", str(root.parent), "--", *(f"{top}/{rel}" for rel in files)], check=True)
     return out
 
 
