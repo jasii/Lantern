@@ -479,7 +479,7 @@ def list_tokens(user: dict[str, Any] = Depends(require_session_user)):
 def create_token(body: CreateTokenRequest, user: dict[str, Any] = Depends(require_session_user)):
     """Make an API token. Only a signed-in person may; a token can't make more tokens."""
     if body.scope not in TOKEN_SCOPES:
-        raise HTTPException(status_code=400, detail="Scope must be full, queue or mcp")
+        raise HTTPException(status_code=400, detail="Scope must be full or mcp")
     if body.expires_days is not None and not 1 <= body.expires_days <= 3650:
         raise HTTPException(status_code=400, detail="Expiry must be between 1 and 3650 days, or never")
     raw_token = "yt_" + secrets.token_urlsafe(32)

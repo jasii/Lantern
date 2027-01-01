@@ -1,3 +1,7 @@
+## 1.30.0
+
+- Podcast cards can now update themselves when new episodes come out.
+
 ## 1.29.1
 
 - Fixed the app sometimes opening on an old shared YouTube link after its card was already made or deleted.
