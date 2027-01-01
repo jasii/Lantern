@@ -60,7 +60,7 @@ android {
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2026.05.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
@@ -68,10 +68,10 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-    implementation("androidx.fragment:fragment-ktx:1.8.5")
+    implementation("androidx.fragment:fragment-ktx:1.9.2")
 
     // Biometric Parent Lock
-    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.biometric:biometric:1.4.0")
 
     // Media3 ExoPlayer + MediaSession
     implementation("androidx.media3:media3-exoplayer:1.11.2")
@@ -80,7 +80,7 @@ dependencies {
     implementation("androidx.media3:media3-cast:1.11.2")
 
     // Periodic offline sync (listening done offline, fresh manifest)
-    implementation("androidx.work:work-runtime-ktx:2.10.1")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
 
     // Networking & Image loading
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
@@ -90,7 +90,7 @@ dependencies {
     implementation("androidx.glance:glance-appwidget:1.2.0")
 
     // QR code for TV sign-in
-    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.zxing:core:3.6.0")
 
     testImplementation("junit:junit:4.13.2")
 }
