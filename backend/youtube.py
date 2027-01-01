@@ -266,7 +266,7 @@ async def _copy(fetch_id: str, target: Path, budget: int, cancelled: Callable[[]
                 async for chunk in response.aiter_bytes(256 * 1024):
                     size += len(chunk)
                     if size > limit:
-                        raise sources.SourceError("That audio is too large to import", 413)
+                        raise sources.too_large(size)
                     if cancelled():
                         raise sources._Cancelled
                     out.write(chunk)

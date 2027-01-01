@@ -17,7 +17,8 @@ POST /api/admin/podcasts/import    {url, episodes: [id, 1..50]} -> 201 {jobId}; 
 GET  /api/admin/podcasts/cards/{slug}      -> {follows, keep, episodeCount, updatedAt, checkedAt, autoUpdate}; 404 unknown card.
   When the card does not follow a podcast, follows and autoUpdate are false and the rest is null.
 PUT  /api/admin/podcasts/cards/{slug}/auto {autoUpdate: bool} -> the same view; 404 unknown card or not followed.
-  With autoUpdate on, the server reads the feed every few hours and starts the refresh job itself when there is a new episode.
+  With autoUpdate on, the server reads the feed every few hours and starts the refresh job itself when an episode came out
+  since the last time; that job only adds such episodes, in place of the oldest.
 POST /api/admin/podcasts/cards/{slug}/refresh -> 201 {jobId}; 404 unknown card or not followed; 409 while a source import runs.
   Job source_id "podcast-refresh". results is one entry: {itemId: slug, title, slug, status: "same", message: "No new episodes
   yet.", added: 0}, or {..., status: "refreshed", added}, or {itemId, title, status: "error", message} (the card is unchanged).

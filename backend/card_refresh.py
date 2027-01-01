@@ -14,7 +14,9 @@ episodes in track order; the checksum is how an episode is found in the old arch
 rearranged (reorder below): a refresh then keeps the stored order and puts new episodes before it.
 
 With `auto_update` on (off unless the admin asks for it), run_auto() looks at the card's feed every few hours and starts the same
-job when there is a new episode. It waits while someone listens to the card or another source import runs.
+job when an episode came out since the feed was last used for the card (`seen` in episodes_json, the date of the feed's newest episode
+then). Only such episodes are added, in place of the oldest, so a card of hand-picked older episodes keeps them until something new
+comes out. It waits while someone listens to the card or another source import runs.
 
 reorder() rebuilds a card made in Lantern with its tracks in another order, by the same steps.
 """
@@ -106,14 +108,14 @@ def init_podcast_cards(db: sqlite3.Connection) -> None:
 
 def record(
     db: sqlite3.Connection, card_id: str, slug: str, feed_url: str, episodes: list[dict[str, str]], normalise: bool,
-    auto_icons: bool = False, auto_update: bool = False,
+    auto_icons: bool = False, auto_update: bool = False, seen: int | None = None,
 ) -> None:
     now = time.time()
     db.execute("DELETE FROM podcast_cards WHERE slug = ?", (slug,))
     db.execute(
         "INSERT OR REPLACE INTO podcast_cards (card_id, slug, feed_url, episodes_json, keep, updated_at, checked_at, auto_update) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (card_id, slug, feed_url, json.dumps({"normalise": normalise, "autoIcons": auto_icons, "episodes": episodes}), len(episodes), now, now,
+        (card_id, slug, feed_url, json.dumps({"normalise": normalise, "autoIcons": auto_icons, "episodes": episodes, "seen": seen}), len(episodes), now, now,
          int(auto_update)),
     )
     _auto_wait.pop(slug, None)
@@ -316,18 +318,24 @@ def _move_marks(
     new_at = {e: i for i, e in enumerate(new_ids)}
     moved = {i + 1: new_at[e] + 1 for i, e in enumerate(old_ids) if e in new_at}
     added = any(e not in old_ids for e in new_ids)
+    later = 0.001  # a place that moved counts as a little newer, so a phone that kept a copy takes the server's
 
     for row in db.execute("SELECT user_id, track_num, is_finished FROM playback_progress WHERE card_slug = ?", (slug,)).fetchall():
         num = moved.get(row["track_num"])
         key = (row["user_id"], slug)
         if num is None:
             db.execute("DELETE FROM playback_progress WHERE user_id = ? AND card_slug = ?", key)
-        else:  # a finished card with new episodes is not finished any more
-            # A place that moved counts as a little newer, so a phone that kept a copy takes the server's.
+        elif added and row["is_finished"]:
+            # Not finished any more. The new episodes come first, so the card starts from the front.
             db.execute(
-                "UPDATE playback_progress SET track_num = ?, is_finished = ?, updated_at = updated_at + ? "
+                "UPDATE playback_progress SET track_num = 1, position_sec = 0, total_sec = ?, is_finished = 0, updated_at = updated_at + ? "
                 "WHERE user_id = ? AND card_slug = ?",
-                (num, 0 if added else row["is_finished"], 0.001 if num != row["track_num"] else 0, *key),
+                (new_lengths[0], later, *key),
+            )
+        else:
+            db.execute(
+                "UPDATE playback_progress SET track_num = ?, updated_at = updated_at + ? WHERE user_id = ? AND card_slug = ?",
+                (num, later if num != row["track_num"] else 0, *key),
             )
 
     marks = db.execute("SELECT * FROM abs_bookmarks WHERE card_slug = ?", (slug,)).fetchall()
@@ -393,7 +401,7 @@ def _swap(
     loudness.wake()
 
 
-def _follow_refresh(db: sqlite3.Connection, slug: str, episodes: list[dict[str, str]]) -> None:
+def _follow_refresh(db: sqlite3.Connection, slug: str, episodes: list[dict[str, str]], newest: int) -> None:
     row = get_row(db, slug)
     if not row:
         raise SourceError(DELETED, 409)
@@ -401,7 +409,7 @@ def _follow_refresh(db: sqlite3.Connection, slug: str, episodes: list[dict[str, 
     now = time.time()
     db.execute(
         "UPDATE podcast_cards SET episodes_json = ?, updated_at = ?, checked_at = ? WHERE slug = ?",
-        (json.dumps({**keep, "episodes": episodes}), now, now, slug),
+        (json.dumps({**keep, "episodes": episodes, "seen": max(keep.get("seen") or 0, newest) or None}), now, now, slug),
     )
 
 
@@ -456,12 +464,33 @@ def reorder(slug: str, card: dict[str, Any], order: list[int]) -> None:
         shutil.rmtree(work, True)
 
 
-async def _newest(row: sqlite3.Row) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Reads the feed: (the episodes the card should hold, in track order; those of them it does not hold yet)."""
+def _add_newer(row: sqlite3.Row, state: dict[str, Any], episodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The card's episodes with the ones published since the feed was last used put first, in place of the oldest."""
+    stored = state["episodes"]
+    have = {s["id"] for s in stored}
+    at = {e["id"]: i for i, e in enumerate(episodes)}  # 0 is the newest
+    if episodes[0]["date"]:
+        seen = state.get("seen") or row["updated_at"]  # a card from before `seen` was kept
+        newer = [e for e in episodes if (e["date"] or 0) > seen and e["id"] not in have]
+    else:  # a feed without dates: what it lists before the card's episodes
+        newer = episodes[: min((at[i] for i in have if i in at), default=0)]
+    newer = newer[: row["keep"]]
+    kept = sorted(stored, key=lambda s: at.get(s["id"], len(episodes)))[: row["keep"] - len(newer)]
+    if state.get("manualOrder"):
+        kept = [s for s in stored if s in kept]
+    return [*newer, *kept]
+
+
+async def _newest(row: sqlite3.Row, auto: bool = False) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Reads the feed: (the episodes the card should hold, in track order; those of them it does not hold yet). With `auto`
+    only episodes that came out since the last time are added; otherwise the card becomes the newest ones."""
     state = json.loads(row["episodes_json"])
     stored = state["episodes"]
     have = {s["id"] for s in stored}
     feed = await podcasts.read_feed(row["feed_url"], fresh=True)
+    if auto:
+        target = _add_newer(row, state, feed["episodes"])
+        return target, [e for e in target if e["id"] not in have]
     target = feed["episodes"][: row["keep"]]  # newest first
     if state.get("manualOrder"):
         # The order the admin set stays; episodes new to the card go before it, newest first.
@@ -470,7 +499,7 @@ async def _newest(row: sqlite3.Row) -> tuple[list[dict[str, Any]], list[dict[str
     return target, [e for e in target if e["id"] not in have]
 
 
-async def refresh(job_id: str, slug: str, created_by: str | None, cancelled: Callable[[], bool]) -> dict[str, Any]:
+async def refresh(job_id: str, slug: str, created_by: str | None, cancelled: Callable[[], bool], auto: bool = False) -> dict[str, Any]:
     """The refresh job's work: its one result. Raises SourceError, audio_prep errors or sources._Cancelled."""
     if slug in _reordering:
         raise SourceError(BUSY, 409)
@@ -485,7 +514,7 @@ async def refresh(job_id: str, slug: str, created_by: str | None, cancelled: Cal
     state = json.loads(row["episodes_json"])
     stored = state["episodes"]
 
-    target, new = await _newest(row)
+    target, new = await _newest(row, auto)
     result: dict[str, Any] = {"itemId": slug, "title": title, "slug": slug}
     if not new:
         with get_db() as db:
@@ -523,7 +552,7 @@ async def refresh(job_id: str, slug: str, created_by: str | None, cancelled: Cal
             raise sources._Cancelled
         await asyncio.to_thread(
             _swap, slug, archive, signature, packed, [e["id"] for e in stored], [e["id"] for e in episodes],
-            old_lengths, new_lengths, lambda db: _follow_refresh(db, slug, episodes),
+            old_lengths, new_lengths, lambda db: _follow_refresh(db, slug, episodes, max(e.get("date") or 0 for e in target)),
         )
     finally:
         packed.unlink(missing_ok=True)
@@ -556,7 +585,7 @@ async def _auto_one(slug: str) -> None:
     if not row:
         return
     try:
-        _target, new = await _newest(row)
+        _target, new = await _newest(row, auto=True)
     except SourceError:
         _auto_wait[slug] = time.time() + AUTO_EVERY
         return
@@ -566,7 +595,7 @@ async def _auto_one(slug: str) -> None:
             return
         if not _ready(db, slug):  # changed while the feed was read; the next look tries again
             return
-        job_id = sources.create_job(db, "podcast-refresh", slug, None)
+        job_id = sources.create_job(db, "podcast-refresh", slug, None, {"auto": True})
     sources.start_job(job_id)
     task = abs_import._tasks.get(job_id)
     if task:
