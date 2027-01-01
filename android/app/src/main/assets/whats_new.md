@@ -1,3 +1,8 @@
+## 1.30.1
+
+- Fixed buttons on Android TV needing two presses to open a book, setting, or update.
+- Podcast cards now load faster and list the newest episodes first.
+
 ## 1.30.0
 
 - Podcast cards can now update themselves when new episodes come out.

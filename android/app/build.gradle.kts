@@ -11,7 +11,7 @@ val signing = Properties().apply {
     val file = File(System.getProperty("user.home"), "keys/lantern-signing.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val appVersion = "1.30.0"
+val appVersion = "1.30.1"
 
 android {
     namespace = "app.lantern.player"
