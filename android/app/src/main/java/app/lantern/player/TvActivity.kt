@@ -942,7 +942,6 @@ fun LanternTvApp(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(if (active) palette.activeTrackBg else palette.surface)
                                 .onFocusChanged { focused = it.isFocused }
-                                .focusable()
                                 .clickable { playCard(activeCard, idx) }
                                 .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -974,7 +973,6 @@ fun TvActionChip(
         modifier = modifier
             .tvFocusRing(focused, palette, RoundedCornerShape(999.dp), if (highlighted) palette.ink else palette.accent)
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
             .clickable(role = Role.Button, onClick = onClick),
     ) {
         Text(
