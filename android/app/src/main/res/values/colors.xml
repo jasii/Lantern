@@ -1,0 +1,9 @@
+<resources>
+    <!-- The widget picker's preview only; the widget itself draws from the app palette. -->
+    <color name="widget_preview_bg">#FFFFF6E6</color>
+    <color name="widget_preview_alt">#FFFFECCD</color>
+    <color name="widget_preview_ink">#FF2A2150</color>
+    <color name="widget_preview_muted">#FF5B5478</color>
+    <color name="widget_preview_accent">#FFE9611C</color>
+    <color name="widget_preview_track">#FFF0D9B0</color>
+</resources>

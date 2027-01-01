@@ -1,0 +1,114 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.30.0). Defaults to appVersion in build.gradle.kts"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build & release Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Determine release version & tag
+        id: ver
+        shell: bash
+        run: |
+          GRADLE_VER=$(grep -oE 'val appVersion = "[^"]+"' android/app/build.gradle.kts | cut -d'"' -f2)
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [ -n "${{ inputs.tag }}" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="v${GRADLE_VER}"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Building Lantern ${TAG} (version ${VERSION})"
+
+      - name: Configure release signing (if secrets are set)
+        id: sign
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ]; then
+            mkdir -p "$HOME/keys"
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$HOME/keys/lantern.jks"
+            cat > "$HOME/keys/lantern-signing.properties" <<EOF
+          storeFile=$HOME/keys/lantern.jks
+          password=$KEYSTORE_PASS
+          EOF
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD not set; building debug APK."
+          fi
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
+            ./gradlew assembleRelease --no-daemon
+          else
+            ./gradlew assembleDebug --no-daemon
+          fi
+
+      - name: Prepare release assets & notes
+        id: prep
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          TAG="${{ steps.ver.outputs.tag }}"
+          VERSION="${{ steps.ver.outputs.version }}"
+
+          if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
+            APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+            APK_NAME="Lantern-${TAG}.apk"
+          else
+            APK_SRC="android/app/build/outputs/apk/debug/app-debug.apk"
+            APK_NAME="Lantern-${TAG}-debug.apk"
+          fi
+
+          cp "$APK_SRC" "release-assets/${APK_NAME}"
+          (cd release-assets && sha256sum "${APK_NAME}" > "${APK_NAME}.sha256")
+
+          python3 - "$VERSION" > release-notes.md <<'PY'
+          import re, sys
+          from pathlib import Path
+
+          ver = sys.argv[1]
+          text = Path("android/app/src/main/assets/whats_new.md").read_text(encoding="utf-8")
+          m = re.search(rf"^##\s+{re.escape(ver)}\s*\n(.*?)(?=^##\s|\Z)", text, re.M | re.S)
+          notes = m.group(1).strip() if m else f"Lantern {ver} release."
+          print(notes)
+          PY
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: Lantern ${{ steps.ver.outputs.tag }}
+          body_path: release-notes.md
+          files: |
+            release-assets/*.apk
+            release-assets/*.sha256

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Join the Lantern Discord
+    url: https://discord.gg/BuszXqUmC
+    about: Ask self-hosting questions, share ideas, or chat with other Lantern families.
+  - name: Lantern Website
+    url: https://jasii.github.io/Lantern/
+    about: Overview, screenshots, and Docker quick-start guide.
