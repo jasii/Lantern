@@ -1,4 +1,4 @@
-FROM node:22-slim AS web
+FROM node:26-slim AS web
 
 WORKDIR /web
 RUN npm install -g pnpm@12.16.1
