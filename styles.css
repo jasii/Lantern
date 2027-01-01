@@ -881,19 +881,20 @@ h1, h2, h3 {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(8, 10, 18, 0.88);
-  backdrop-filter: blur(8px);
+  background: rgba(8, 10, 18, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s var(--ease-out);
+  transition: opacity 0.2s var(--ease-out), visibility 0.2s;
 }
 
 .lightbox.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
@@ -1488,6 +1489,12 @@ h1, h2, h3 {
 }
 
 @media (max-width: 960px) {
+  /* Blurring what scrolls under the header on every frame is slow on phones. */
+  .site-header {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+
   .hero-grid,
   .showcase,
   .showcase-wide,
