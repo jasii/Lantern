@@ -380,7 +380,6 @@ internal fun PinPad(
                 .clip(autoShape)
                 .border(if (autoFocused) 3.dp else 0.dp, if (autoFocused) palette.accent else Color.Transparent, autoShape)
                 .onFocusChanged { autoFocused = it.isFocused }
-                .focusable()
                 .toggleable(value = autoChecked, role = Role.Checkbox, onValueChange = onAutoChange)
                 .padding(horizontal = 8.dp, vertical = 4.dp),
         ) {
@@ -449,7 +448,6 @@ private fun PinKey(
             .background(if (go && enabled) palette.accentFill else palette.surface)
             .border(if (focused) 4.dp else 1.dp, if (focused) palette.accent else palette.border, shape)
             .onFocusChanged { focused = it.isFocused }
-            .focusable(enabled)
             .clickable(enabled = enabled, onClick = onClick),
     ) {
         if (label == PIN_DELETE) {
@@ -484,7 +482,6 @@ private fun ProfileTile(
             .clip(shape)
             .border(if (focused) 4.dp else 0.dp, if (focused) palette.accent else Color.Transparent, shape)
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
             .then(if (dimmedState != null) Modifier.semantics { stateDescription = dimmedState } else Modifier)
             .clickable(onClick = onClick)
             .padding(10.dp),
@@ -524,7 +521,6 @@ internal fun QuietButton(label: String, palette: LanternPalette, tv: Boolean, ic
             .background(palette.alt)
             .border(if (focused) 3.dp else 0.dp, if (focused) palette.accent else Color.Transparent, CircleShape)
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 8.dp),
     ) {
@@ -582,7 +578,6 @@ fun HouseholdChooser(
                         .background(palette.surface)
                         .border(if (focused) 4.dp else 1.dp, if (focused) palette.accent else palette.border, shape)
                         .onFocusChanged { focused = it.isFocused }
-                        .focusable()
                         .clickable { onPick(h) }
                         .padding(horizontal = 18.dp, vertical = 14.dp),
                 ) {
