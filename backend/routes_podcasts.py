@@ -11,7 +11,7 @@ POST /api/admin/podcasts/feed      {url}   -> {title, author, description, langu
   characters at most)}, newest first, 500 at most (`more` when cut). Kept 5 minutes.
   400 bad address, 404 no episodes, 422 "That isn't a podcast feed", 502 the source is down.
 POST /api/admin/podcasts/import    {url, episodes: [id, 1..50]} -> 201 {jobId}; 409 while any source import runs.
-  The job is a source import (see routes_sources.py) with source_id "podcast": tracks are oldest episode first, the track title
+  The job is a source import (see routes_sources.py) with source_id "podcast": tracks are newest episode first, the track title
   is the episode title, prefill is the podcast's. Failed files and retry work as for the other sources.
   The draft view then has podcast: true, and make accepts followPodcast (see routes_cards_create.py).
 GET  /api/admin/podcasts/cards/{slug}      -> {follows, keep, episodeCount, updatedAt, checkedAt, autoUpdate}; 404 unknown card.

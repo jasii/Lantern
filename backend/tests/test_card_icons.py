@@ -214,8 +214,8 @@ def test_without_auto_icons_and_refresh_remembers_them(icons, monkeypatch):
     library([("blue", "y", "Volcano"), ("grey", "y", "Quiet")])
     icons.feed = [4, 3, 2, 1]
     assert refresh(icons, slug)["status"] == "refreshed"
-    # The newest two episodes: 3 matched by its title, 4 has no match and takes the number of its place.
-    assert card_pictures(slug) == [png("blue"), number(2)]
+    # The newest two episodes: 4 has no match and takes the number of its place, 3 matched by its title.
+    assert card_pictures(slug) == [number(1), png("blue")]
 
 
 @needs_ffmpeg

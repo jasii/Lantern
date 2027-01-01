@@ -125,8 +125,8 @@ POST /api/admin/cards/drafts/{draftId}/make        JSON, starts the background j
    autoUpdate: bool     (default false: with followPodcast, new episodes are also swapped in by themselves)}
   Errors: 404 draft not found, 400 unknown track id or nothing picked or more than 500 tracks would result, 409 another card
   is being made, 422 bad body.
-  Audio is converted to small MP3 (96 kbit/s); without normalise, a whole track of a copied card that is already an MP3 of
-  128 kbit/s or less is kept as it is. The card is written like an uploaded card (a .7z archive: card.txt, tracks.txt,
+  Audio is converted to small MP3 (96 kbit/s); without normalise, a whole podcast episode, or a whole track of a copied
+  card, that is already an MP3 of 128 kbit/s or less is kept as it is. The card is written like an uploaded card (a .7z archive: card.txt, tracks.txt,
   playlist.json, manifest.json, audio_files/*.mp3, images/cover_image.jpg, images/N.png), shared with the households that get
   new cards automatically, and the draft is deleted when it succeeds (kept when it fails, so it can be tried again).
 

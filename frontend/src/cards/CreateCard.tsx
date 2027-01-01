@@ -413,7 +413,7 @@ export function CreateCard({ active = true, preset = null, handed = null, onTook
             </button>
             {soundOpen && (
               <div className="cc-options">
-                <Switch checked={normalise} onChange={setNormalise} label="Even out loudness" hint="Makes quiet and loud tracks closer in volume." />
+                <Switch checked={normalise} onChange={setNormalise} label="Even out loudness" hint="Makes quiet and loud tracks closer in volume. Long audio can take several minutes per track." />
                 {chapters && (
                   <Switch
                     checked={split}

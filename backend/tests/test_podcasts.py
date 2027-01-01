@@ -14,7 +14,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import abs_cards, archives, card_refresh, cards_create, podcasts, routes_library, routes_podcasts, sources
+from backend import abs_cards, archives, audio_prep, card_refresh, cards_create, podcasts, routes_library, routes_podcasts, sources
 from backend.db import get_db
 from backend.tests.test_abs_cards import A, ROOT
 from backend.tests.test_cards_create import make_audio, needs_ffmpeg
@@ -254,7 +254,7 @@ def test_import_partial_failure_then_retry_keeps_the_order(pod):
     assert result["failed"] == [{"title": "Episode 2", "message": "A file could not be downloaded (500)"}]
     assert result["prefill"]["title"] == "Tiny Tales" and result["prefill"]["coverUrl"]
     view = draft(pod, result["draftId"])
-    assert view["podcast"] is True and [t["title"] for t in view["tracks"]] == ["Episode 1", "Episode 3"]
+    assert view["podcast"] is True and [t["title"] for t in view["tracks"]] == ["Episode 3", "Episode 1"]
     assert view["cover"]["from"] == "podcast"
     shown = pod.get(f"/api/admin/abs-import/jobs/{job.json()['jobId']}", headers=ROOT())
     assert "SECRETTOKEN" not in shown.text and "feedUrl" not in json.dumps(view)
@@ -266,7 +266,7 @@ def test_import_partial_failure_then_retry_keeps_the_order(pod):
     again = result_of(pod, retry)
     assert (again["status"], again["failed"], again["draftId"], again["prefill"]) == ("created", [], result["draftId"], result["prefill"])
     assert [u for u in pod.calls[before:] if u.endswith(".mp3")] == ["https://cdn.example/e2.mp3"]
-    assert [t["title"] for t in draft(pod, result["draftId"])["tracks"]] == ["Episode 1", "Episode 2", "Episode 3"]
+    assert [t["title"] for t in draft(pod, result["draftId"])["tracks"]] == ["Episode 3", "Episode 2", "Episode 1"]
     for job_id in (job.json()["jobId"], retry.json()["jobId"]):
         assert pod.post(f"/api/admin/sources/jobs/{job_id}/retry", headers=ROOT()).status_code == 409
     assert pod.post("/api/admin/sources/jobs/nope/retry", headers=ROOT()).status_code == 404
@@ -278,12 +278,12 @@ def test_nothing_worked_then_retry_makes_a_draft(pod):
     job = start_import(pod, [1, 2])
     result = result_of(pod, job)
     assert result["status"] == "error" and result["canRetry"] is True
-    assert [f["title"] for f in result["failed"]] == ["Episode 1", "Episode 2"]
+    assert [f["title"] for f in result["failed"]] == ["Episode 2", "Episode 1"]
     assert not list(cards_create.drafts_dir().iterdir())
     pod.broken = set()
     again = result_of(pod, pod.post(f"/api/admin/sources/jobs/{job.json()['jobId']}/retry", headers=ROOT()))
     assert again["status"] == "created" and again["failed"] == []
-    assert [t["title"] for t in draft(pod, again["draftId"])["tracks"]] == ["Episode 1", "Episode 2"]
+    assert [t["title"] for t in draft(pod, again["draftId"])["tracks"]] == ["Episode 2", "Episode 1"]
 
 
 @needs_ffmpeg
@@ -358,17 +358,17 @@ def test_refresh_rebuilds_in_place_and_moves_what_is_saved(pod):
     assert refresh(pod, slug)["status"] == "same"
     assert card_snapshot(slug)[0]["tracks"] == before["tracks"]
 
-    old_two = archives.ensure_audio_extracted(slug, 2, prefetch=False)[2].read_bytes()
-    archives.ensure_audio_extracted(slug, 1, prefetch=False)
+    old_two = archives.ensure_audio_extracted(slug, 1, prefetch=False)[2].read_bytes()
+    archives.ensure_audio_extracted(slug, 2, prefetch=False)
     with get_db() as db:
         db.execute("INSERT INTO card_overrides (slug, track_titles, track_icons, updated_at) VALUES (?, ?, ?, 0)",
-                   (slug, json.dumps({"1": "Old one", "2": "Second, renamed"}), json.dumps({"1": "a" * 32, "2": "b" * 32})))
+                   (slug, json.dumps({"1": "Second, renamed", "2": "Old one"}), json.dumps({"1": "b" * 32, "2": "a" * 32})))
         db.execute("INSERT INTO playback_progress (user_id, card_slug, track_num, position_sec, total_sec, is_finished, updated_at) "
-                   "VALUES ('root', ?, 2, 1.5, 4, 1, 5)", (slug,))
+                   "VALUES ('root', ?, 1, 1.5, 4, 1, 5)", (slug,))
         db.execute("INSERT INTO playback_progress (user_id, card_slug, track_num, position_sec, total_sec, is_finished, updated_at) "
-                   "VALUES ('pa', ?, 1, 1, 3, 0, 5)", (slug,))
+                   "VALUES ('pa', ?, 2, 1, 3, 0, 5)", (slug,))
         first = before["tracks"][0]["duration"]
-        for time_, title in ((1.0, "in one"), (first + 0.5, "in two")):
+        for time_, title in ((0.5, "in two"), (first + 1.0, "in one")):
             db.execute("INSERT INTO abs_bookmarks (user_id, card_slug, time, title, created_at) VALUES ('root', ?, ?, ?, 0)",
                        (slug, time_, title))
 
@@ -383,15 +383,18 @@ def test_refresh_rebuilds_in_place_and_moves_what_is_saved(pod):
     for key in ("Title", "Author", "CardID", "Category", "CreatedAt"):
         assert after["card"].get(key) == before["card"].get(key)
     assert after["coverUrl"] == before["coverUrl"]
-    assert [t["title"] for t in after["tracks"]] == ["Episode 2", "Episode 3"]
-    assert archives.ensure_audio_extracted(slug, 1, prefetch=False)[2].read_bytes() == old_two  # copied, not encoded again
+    assert [t["title"] for t in after["tracks"]] == ["Episode 3", "Episode 2"]
+    assert archives.ensure_audio_extracted(slug, 2, prefetch=False)[2].read_bytes() == old_two  # copied, not encoded again
     with get_db() as db:
         rows = {r["user_id"]: (r["track_num"], r["position_sec"], r["is_finished"]) for r in
                 db.execute("SELECT * FROM playback_progress WHERE card_slug = ?", (slug,))}
-        assert rows == {"root": (1, 1.5, 0)}  # followed its episode; the dropped episode's mark is gone
-        assert [(r["time"], r["title"]) for r in db.execute("SELECT * FROM abs_bookmarks")] == [(0.5, "in two")]
-        assert json.loads(db.execute("SELECT track_titles FROM card_overrides").fetchone()[0]) == {"1": "Second, renamed"}
-        assert json.loads(db.execute("SELECT track_icons FROM card_overrides").fetchone()[0]) == {"1": "b" * 32}
+        assert rows == {"root": (2, 1.5, 0)}  # followed its episode; the dropped episode's mark is gone
+        new_first = after["tracks"][0]["duration"]
+        assert [(r["time"], r["title"]) for r in db.execute("SELECT * FROM abs_bookmarks")] == [
+            (pytest.approx(new_first + 0.5, abs=0.002), "in two")
+        ]
+        assert json.loads(db.execute("SELECT track_titles FROM card_overrides").fetchone()[0]) == {"2": "Second, renamed"}
+        assert json.loads(db.execute("SELECT track_icons FROM card_overrides").fetchone()[0]) == {"2": "b" * 32}
     assert not list(archives.ARCHIVES_DIR.glob(".*"))
     assert not list(pod.tmp.glob("podcast-refresh-*"))
 
@@ -437,6 +440,29 @@ def _fail_first_replace(real):
             raise OSError("boom")
 
     return replace
+
+
+@needs_ffmpeg
+def test_small_mp3_episodes_are_kept_and_others_encoded(pod, monkeypatch):
+    encoded, copied = [], []
+    to_mp3, copy_mp3 = audio_prep.to_mp3, audio_prep.copy_mp3
+    monkeypatch.setattr(audio_prep, "to_mp3", lambda *a, **k: (encoded.append(a[0]), to_mp3(*a, **k)))
+    monkeypatch.setattr(audio_prep, "copy_mp3", lambda *a, **k: (copied.append(a[0]), copy_mp3(*a, **k)))
+    slug = made_card(pod, [1, 2])
+    assert (len(copied), encoded) == (2, [])
+    assert [t["duration"] for t in archives.get_card_by_slug(slug)["tracks"]] == [pytest.approx(4, abs=0.1), pytest.approx(3, abs=0.1)]
+    pod.feed = [3, 2, 1]
+    assert refresh(pod, slug)["status"] == "refreshed"
+    assert (len(copied), encoded) == (3, [])
+
+    view = draft(pod, result_of(pod, start_import(pod, [1]))["draftId"])
+    body = {"title": "Even", "normalise": True, "tracks": [{"id": view["tracks"][0]["id"]}]}
+    made = result_of(pod, pod.post(f"/api/admin/cards/drafts/{view['draftId']}/make", json=body, headers=ROOT()))
+    assert made["status"] == "created" and (len(copied), len(encoded)) == (3, 1)
+
+    monkeypatch.setattr(cards_create, "COPY_MAX_BIT_RATE", 32_000)  # now the same files are too big
+    made_card(pod, [1])
+    assert (len(copied), len(encoded)) == (3, 2)
 
 
 @needs_ffmpeg
@@ -497,7 +523,7 @@ def test_auto_update_is_an_option(pod):
     on = pod.put(f"{url}/auto", json={"autoUpdate": True}, headers=ROOT())
     assert on.status_code == 200 and on.json()["autoUpdate"] is True
     assert len(look(pod, slug)) == 1
-    assert titles(slug) == ["Episode 2", "Episode 3"]
+    assert titles(slug) == ["Episode 3", "Episode 2"]
     assert pod.get(url, headers=ROOT()).json()["autoUpdate"] is True  # a refresh keeps the choice
 
     assert pod.put(f"{url}/auto", json={"autoUpdate": False}, headers=ROOT()).json()["autoUpdate"] is False
@@ -524,7 +550,7 @@ def test_auto_update_runs_only_for_a_new_episode_and_not_while_someone_listens(p
     with get_db() as db:
         db.execute("UPDATE active_streams SET last_heartbeat_at = ?", (time.time() - card_refresh.LISTENING_SECONDS - 1,))
     assert len(look(pod, slug)) == 1
-    assert titles(slug) == ["Episode 2", "Episode 3"]
+    assert titles(slug) == ["Episode 3", "Episode 2"]
 
 
 @needs_ffmpeg
@@ -533,9 +559,9 @@ def test_a_failed_auto_update_waits_before_trying_again(pod):
     pod.feed = [3, 2, 1]
     pod.broken = {3}
     assert len(look(pod, slug)) == 1
-    assert titles(slug) == ["Episode 1", "Episode 2"]
+    assert titles(slug) == ["Episode 2", "Episode 1"]
     pod.broken = set()
     assert len(look(pod, slug)) == 1  # still waiting
     card_refresh._auto_wait.clear()
     assert len(look(pod, slug)) == 2
-    assert titles(slug) == ["Episode 2", "Episode 3"]
+    assert titles(slug) == ["Episode 3", "Episode 2"]

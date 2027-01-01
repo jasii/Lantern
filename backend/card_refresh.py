@@ -1,7 +1,7 @@
 """Refreshing a card made from whole podcast episodes: the newest `keep` episodes, rebuilt in place.
 
 The card keeps its card ID, file name (so its slug), cover, details, shares, shelves and tags. Episodes already on the card
-are copied out of the old archive with their picture, byte for byte; new ones are downloaded and encoded as the make job does. The old archive
+are copied out of the old archive with their picture, byte for byte; new ones are downloaded and encoded (or kept, when already a small MP3) as the make job does. The old archive
 is replaced only once the new one is packed and read back, with a hard link kept until it is indexed and the database is
 updated; any failure leaves the old card.
 
@@ -11,7 +11,7 @@ TracksChangedAt, so offline copies download again and old offline listening does
 
 A row in `podcast_cards` says a card follows a feed. Its `episodes_json` is {normalise, autoIcons, episodes: [{id, sha256}]}, the
 episodes in track order; the checksum is how an episode is found in the old archive. `manualOrder` is set once the tracks were
-rearranged (reorder below): a refresh then keeps the stored order and puts new episodes after it.
+rearranged (reorder below): a refresh then keeps the stored order and puts new episodes before it.
 
 With `auto_update` on (off unless the admin asks for it), run_auto() looks at the card's feed every few hours and starts the same
 job when there is a new episode. It waits while someone listens to the card or another source import runs.
@@ -221,7 +221,11 @@ def _build(
             plan.append((was, old_files[was], old_tracks[was]["title"], old_tracks[was]["duration"], None))
             continue
         dest = work / "new" / f"{n}.mp3"
-        audio_prep.to_mp3(downloads[episode["id"]], dest, normalise, None, None, cancel)
+        source = downloads[episode["id"]]
+        if not normalise and cards_create.small_mp3(source):
+            audio_prep.copy_mp3(source, dest, cancel)
+        else:
+            audio_prep.to_mp3(source, dest, normalise, None, None, cancel)
         matched = icon_store.icon_path(pictures[episode["id"]]) if episode["id"] in pictures else None
         if matched:
             picture = matched.read_bytes()
@@ -458,11 +462,11 @@ async def _newest(row: sqlite3.Row) -> tuple[list[dict[str, Any]], list[dict[str
     stored = state["episodes"]
     have = {s["id"] for s in stored}
     feed = await podcasts.read_feed(row["feed_url"], fresh=True)
-    target = list(reversed(feed["episodes"][: row["keep"]]))
+    target = feed["episodes"][: row["keep"]]  # newest first
     if state.get("manualOrder"):
-        # The order the admin set stays; episodes new to the card follow, oldest first.
+        # The order the admin set stays; episodes new to the card go before it, newest first.
         latest = {e["id"]: e for e in target}
-        target = [latest[s["id"]] for s in stored if s["id"] in latest] + [e for e in target if e["id"] not in have]
+        target = [e for e in target if e["id"] not in have] + [latest[s["id"]] for s in stored if s["id"] in latest]
     return target, [e for e in target if e["id"] not in have]
 
 

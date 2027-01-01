@@ -73,7 +73,7 @@ def test_archive_reorder_moves_audio_titles_icons_and_places(lnt, tmp_path):
     r = put(lnt, slug, [3, 1, 2])
     assert r.status_code == 200, r.text
     card = r.json()["card"]
-    assert [(t["num"], t["title"]) for t in card["tracks"]] == [(1, "Episode 3"), (2, "Renamed one"), (3, "Episode 2")]
+    assert [(t["num"], t["title"]) for t in card["tracks"]] == [(1, "Episode 1"), (2, "Renamed one"), (3, "Episode 2")]
     assert files_of(slug) == [audio[2], audio[0], audio[1]]
     progress, marks, titles, icons = saved(slug)
     assert progress == (1, 1.5, pytest.approx(5.001))
@@ -126,7 +126,7 @@ def test_archive_chosen_icons_move_and_identical_audio_stays_apart(lnt, tmp_path
 
     r = put(lnt, slug, [3, 2, 1])
     assert r.status_code == 200, r.text
-    assert [t["title"] for t in r.json()["card"]["tracks"]] == ["Episode 3", "Episode 2", "Episode 1"]
+    assert [t["title"] for t in r.json()["card"]["tracks"]] == ["Episode 1", "Episode 2", "Episode 3"]
     assert files_of(slug) == before[::-1]
     images = images_of(slug, tmp_path / "y")
     assert images["3"] == icon_store.number_icon_bytes(7)
@@ -198,17 +198,15 @@ def test_reorder_is_refused_while_busy_and_for_other_cards(lnt):
 
 @needs_ffmpeg
 def test_refresh_keeps_a_rearranged_order(lnt):
-    lnt.feed = [2, 1]
-    slug = made_card(lnt, [1, 2])
-    assert put(lnt, slug, [2, 1]).status_code == 200
-    lnt.feed = [3, 2, 1]
-    assert refresh(lnt, slug)["status"] == "refreshed"
-    # The oldest drops out, the rest stays as set and the new one follows.
-    assert [t["title"] for t in archives.get_card_by_slug(slug)["tracks"]] == ["Episode 2", "Episode 3"]
+    slug = made_card(lnt, [1, 2, 3])
+    assert put(lnt, slug, [2, 1, 3]).status_code == 200
     lnt.feed = [4, 3, 2, 1]
-    assert put(lnt, slug, [2, 1], archives.get_card_by_slug(slug)["card"]["TracksChangedAt"]).status_code == 200
     assert refresh(lnt, slug)["status"] == "refreshed"
-    assert [t["title"] for t in archives.get_card_by_slug(slug)["tracks"]] == ["Episode 3", "Episode 4"]
+    # The oldest drops out, the rest stays as set and the new one goes first.
+    assert [t["title"] for t in archives.get_card_by_slug(slug)["tracks"]] == ["Episode 4", "Episode 2", "Episode 3"]
+    lnt.feed = [5, 4, 3, 2, 1]
+    assert refresh(lnt, slug)["status"] == "refreshed"
+    assert [t["title"] for t in archives.get_card_by_slug(slug)["tracks"]] == ["Episode 5", "Episode 4", "Episode 3"]
 
 
 # --- Audiobookshelf cards ------------------------------------------------------------------------
