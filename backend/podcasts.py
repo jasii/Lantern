@@ -264,9 +264,9 @@ def public_view(feed: dict[str, Any]) -> dict[str, Any]:
 
 
 def files_for(feed: dict[str, Any], wanted: list[str], titles: dict[str, str] | None = None) -> list[dict[str, Any]]:
-    """The import's file list for these episode ids, oldest first. One that is not in the feed comes with `error`."""
+    """The import's file list for these episode ids, newest first. One that is not in the feed comes with `error`."""
     by_id = {e["id"]: e for e in feed["episodes"]}
-    found = [e for e in reversed(feed["episodes"]) if e["id"] in set(wanted)]
+    found = [e for e in feed["episodes"] if e["id"] in set(wanted)]
     files = [{"key": e["id"], "url": e["url"], "title": e["title"], "size": 0, "ext": e["ext"]} for e in found]
     files += [
         {"key": k, "title": (titles or {}).get(k) or "Episode", "error": GONE} for k in dict.fromkeys(wanted) if k not in by_id

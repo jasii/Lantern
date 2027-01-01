@@ -168,7 +168,7 @@ internal fun CardMainPage(
                         if (soundOpen) Column(Modifier.padding(start = ACTION_ROW_TEXT_START, end = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             LanternToggleRow(
                                 "Even out loudness", state.normalise, { state.normalise = it },
-                                hint = "Makes quiet and loud tracks closer in volume.",
+                                hint = "Makes quiet and loud tracks closer in volume. Long audio can take several minutes per track.",
                             )
                             if (chapters) LanternToggleRow(
                                 "Split by chapters", state.split,

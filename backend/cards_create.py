@@ -1051,12 +1051,19 @@ def pack_card(root: Path, final_name: str, cancel, before_move: Callable[[], Non
     return card, final
 
 
-def _copyable(meta: dict[str, Any], req: dict[str, Any], o: dict[str, Any]) -> bool:
-    """A whole track of a copied card that is already a small MP3 is not encoded a second time."""
-    if not (meta.get("prefill") or {}).get("duplicate") or req.get("normalise") or o["start"] is not None:
-        return False
-    info = audio_prep.probe(o["file"])
+def small_mp3(path: Path) -> bool:
+    """The audio is already an MP3 small enough for a card, so it need not be encoded a second time."""
+    info = audio_prep.probe(path)
     return info["codec"] == "mp3" and 0 < info["bitRate"] <= COPY_MAX_BIT_RATE
+
+
+def _copyable(meta: dict[str, Any], req: dict[str, Any], o: dict[str, Any]) -> bool:
+    """A whole podcast episode, or a whole track of a copied card, that is already a small MP3 is kept as it is: encoding
+    hours of audio again takes minutes per episode."""
+    if req.get("normalise") or o["start"] is not None:
+        return False
+    episode = o["trackId"] in ((meta.get("podcast") or {}).get("episodes") or {})
+    return bool(episode or (meta.get("prefill") or {}).get("duplicate")) and small_mp3(o["file"])
 
 
 def _build(
